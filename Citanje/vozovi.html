@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="sr-Cyrl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Панда и Зеко возе возове</title>
+<style>
+:root{--ink:#2a2438;--card:#fffaf2;--plus:#2e8b46;--minus:#c8402f;--sign:#1f4e9c;--gold:#ffc940;--me:#2c7a52}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;color:var(--ink);background:linear-gradient(#ffe3c2,#ffd0b0) fixed;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:5px solid var(--sign);outline-offset:2px}
+button:active{transform:translateY(3px)}
+#app{min-height:100%;display:flex;flex-direction:column;max-width:1200px;margin:auto;padding:12px 14px 16px}
+#app.game{height:100%}
+.bar{display:flex;align-items:center;gap:10px;min-height:60px}
+.grow{flex:1}
+.round{width:58px;height:58px;flex:none;border-radius:50%;background:var(--card);font-size:27px;box-shadow:0 4px 0 #0002;display:grid;place-items:center;text-decoration:none}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center}
+h1{font-size:clamp(32px,6.6vw,66px);font-weight:900;line-height:1.08}
+.row{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.player{width:200px;padding:14px 10px 18px;border-radius:26px;color:#fff;font-weight:800;font-size:26px;box-shadow:0 7px 0 #0003}
+.player b{display:block;font-size:84px;line-height:1.25}
+.player.two b{font-size:60px;line-height:1.75;white-space:nowrap}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:26px 0;position:relative}
+.level{min-height:140px;padding:12px 4px;border-radius:20px;background:var(--card);box-shadow:0 6px 0 #0002}
+.level .n{font-size:clamp(21px,2.9vw,33px);font-weight:900;white-space:nowrap;line-height:1.3}
+.level .st{margin-top:8px;font-size:clamp(14px,1.8vw,20px);white-space:nowrap}
+.level .st i{font-style:normal;opacity:.22;filter:grayscale(1)}
+.level.now{background:var(--gold)}.level.lock{opacity:.5}
+.act{width:170px;padding:16px 8px;border-radius:24px;background:var(--card);box-shadow:0 6px 0 #0002;font-weight:800;font-size:20px}
+.act b{display:block;font-size:56px;line-height:1.25}.act.done{background:#dcf3cc}
+.trips{align-self:center;background:var(--sign);color:#fff;border-radius:12px;padding:12px 26px;font-size:22px;font-weight:800;box-shadow:0 5px 0 #0003}
+.who{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:800;background:var(--me);color:#fff;border-radius:40px;padding:4px 16px 4px 8px}
+.who b{font-size:30px;line-height:1}
+/* напредак: по једна пруга за сваког машиновођу */
+.lines{flex:1;display:flex;flex-direction:column;gap:2px}
+.line{position:relative;height:30px;border-bottom:5px dotted #7b5a4a}
+.line i{position:absolute;bottom:-3px;left:0;font-style:normal;font-size:27px;line-height:1;transition:left .8s}
+.line u{position:absolute;right:0;bottom:-2px;text-decoration:none;font-size:23px;line-height:1.1}
+.two .line{height:24px}.two .line i{font-size:22px}
+.scene{position:relative;flex:1;min-height:0;border-radius:20px;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#expr{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--card);border-radius:20px;padding:4px 22px 8px;font-size:clamp(38px,7vw,68px);font-weight:900;line-height:1.1;display:flex;gap:.24em;white-space:nowrap;box-shadow:0 4px 0 #0002;pointer-events:none}
+#expr .o.p{color:var(--plus)}#expr .o.m{color:var(--minus)}
+#expr .q{min-width:1.1em;text-align:center;border-radius:12px;background:#0000000f;color:#8a7f96}
+#expr .q.full{background:var(--gold);color:var(--ink)}
+#ctrl{margin-top:12px;min-height:80px;display:flex;justify-content:center;align-items:center;gap:20px}
+.nums{display:grid;grid-template-columns:repeat(11,1fr);gap:8px;width:100%}
+.num{height:clamp(52px,7.4vh,72px);border-radius:14px;background:var(--card);font-size:clamp(25px,3.6vw,38px);font-weight:900;box-shadow:0 5px 0 #0002;padding:0}
+.nums .n11{grid-column-start:2}
+.no{animation:shake .4s}.num.no,.sg.no{opacity:.3}.ok{background:#8ed060!important;color:var(--ink)!important}
+.go-in{border-radius:22px;padding:14px 34px;font-size:clamp(24px,4.4vw,38px);font-weight:900;color:#fff;box-shadow:0 7px 0 #0003}
+.go-in.p{background:var(--plus)}.go-in.m{background:var(--minus)}
+.sg.go-in{width:130px;height:96px;border-radius:24px;color:#fff;font-size:76px;font-weight:900;line-height:80px;box-shadow:0 7px 0 #0003}
+.help{position:absolute;right:12px;top:12px;width:58px;height:58px;border-radius:50%;background:var(--card);font-size:28px;box-shadow:0 4px 0 #0003}
+@keyframes shake{25%{transform:translateX(-9px)}50%{transform:translateX(9px)}75%{transform:translateX(-5px)}}
+.city{background:var(--sign);color:#fff;border:6px solid #fff;outline:6px solid var(--sign);border-radius:10px;padding:10px 34px 14px;font-size:clamp(30px,7vw,64px);font-weight:900;letter-spacing:.05em;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.08)}}
+.go{background:var(--plus);color:#fff;border-radius:50%;width:90px;height:90px;font-size:42px;box-shadow:0 7px 0 #0003}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:16px}
+.town{background:var(--sign);color:#fff;border-radius:10px;border:4px solid #fff;padding:14px 6px;text-align:center;font-weight:900;font-size:21px;letter-spacing:.03em}
+.town.no-t{background:#0001;color:#0006;border:4px dashed #0003}
+.conf{position:fixed;top:-60px;font-size:36px;pointer-events:none;animation:fall 2.8s linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(420deg)}}
+.panel{background:var(--card);border-radius:20px;padding:24px;margin-top:12px;font-size:18px;line-height:1.5;text-align:left}
+.panel h2{font-size:22px;margin:22px 0 8px}.panel h2:first-child{margin-top:0}.panel p{max-width:70ch}
+.panel label{display:block;margin:8px 0}
+.panel input[type=text],.panel input[type=number]{font:inherit;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;width:170px;background:#fff}
+.panel input[type=checkbox]{width:22px;height:22px;vertical-align:-4px}
+.btn{background:var(--ink);color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;margin:6px 8px 0 0}
+@media(max-width:620px){.levels{grid-template-columns:repeat(2,1fr)}.level{min-height:104px}.player{width:148px;font-size:21px}.player b{font-size:64px}.player.two b{font-size:44px;line-height:1.82}.act{width:146px;font-size:18px}.nums{grid-template-columns:repeat(7,1fr);gap:6px}.nums .n11{grid-column-start:auto}.num{height:50px}.who span{display:none}.who{padding:4px 8px}.help{top:auto;bottom:12px}}
+@media(max-height:520px){#app{padding:6px 14px}.bar{min-height:42px}.round{width:42px;height:42px;font-size:20px}#expr{font-size:30px;padding:0 16px 3px;top:5px}#ctrl{margin-top:6px;min-height:48px}.nums{gap:5px}.num{height:38px;font-size:23px;border-radius:10px}.go-in{padding:6px 28px;font-size:24px}.sg.go-in{height:54px;font-size:50px;line-height:44px}.help{width:42px;height:42px;font-size:20px}.two .line{height:18px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ---------- НИВОИ: a + b или a − b ---------- */
+const range=(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,i)=>a+i);
+const gen=(op,ok)=>range(1,20).flatMap(a=>range(1,10).map(b=>({a,b,op,c:op>0?a+b:a-b}))).filter(x=>x.c>=0&&x.c<=20&&ok(x.a,x.b,x.c));
+const LEVELS=[
+ {name:"до 5",max:5,plus:gen(1,(a,b,c)=>c<=5),minus:gen(-1,(a,b)=>a>=2&&a<=5)},
+ {name:"до 10",max:10,plus:gen(1,(a,b,c)=>c>=6&&c<=10),minus:gen(-1,(a,b)=>a>=6&&a<=10)},
+ {name:"10 + 4",max:20,plus:gen(1,(a,b)=>a===10&&b<10),minus:gen(-1,(a,b,c)=>c===10&&a>10&&b<10)},
+ {name:"13 + 4",max:20,plus:gen(1,(a,b,c)=>a>10&&c<=20),minus:gen(-1,(a,b,c)=>a<20&&c>10)},          // без преласка десетице
+ {name:"8 + 5",max:20,plus:gen(1,(a,b,c)=>a<10&&b<10&&c>10),minus:gen(-1,(a,b,c)=>a>10&&a<19&&b<10&&c<10)} // преко десетице
+];
+const ACTS=[["board","🚉","Станица"],["line","🛤️","Пруга"],["sign","🚦","Плус или минус?"],["mental","🧠","Напамет"]];
+const CITIES="Београд|Нови Сад|Ниш|Суботица|Крагујевац|Зрењанин|Панчево|Краљево|Чачак|Ужице|Ваљево|Шабац|Сомбор|Кикинда|Вршац|Смедерево|Лесковац|Врање|Зајечар|Рума|Бор|Инђија".split("|");
+const RIDERS=[..."🐱🐶🐭🐹🦊🐻🐨🐯🦁🐮🐷🐸🐵🐔"];
+const NUM="нула један два три четири пет шест седам осам девет десет једанаест дванаест тринаест четрнаест петнаест шеснаест седамнаест осамнаест деветнаест двадесет".split(" ");
+
+/* ---------- ПОМОЋНО И ЧУВАЊЕ ---------- */
+const $=s=>document.querySelector(s),app=$("#app"),rnd=n=>Math.floor(Math.random()*n);
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const KEY="vozovi",blank=(name,face,color)=>({name,face,color,stars:{},errs:{},towns:[]});
+let S={quiet:false,unlock:false,players:[blank("Панда","🐼","#2c7a52"),blank("Зеко","🐰","#a2457f")]};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.players)S=o}catch(e){}
+// имена важе за све игрице и чувају се само на овом уређају
+const names=()=>{try{return JSON.parse(localStorage.getItem("igraci"))||[]}catch(e){return[]}};
+names().forEach((n,i)=>{if(n&&S.players[i]&&!/^Играч \d$/.test(n))S.players[i].name=n});
+const saveName=(i,n)=>{const a=names();a[i]=n;try{localStorage.setItem("igraci",JSON.stringify(a))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const has=(p,l,a)=>!!(p.stars[l]&&p.stars[l][a]);
+const openTo=p=>{let l=0;while(l<LEVELS.length-1&&has(p,l,"mental"))l++;return l};
+
+/* ---------- ЗВУК ---------- */
+let ac;
+function tone(f,t=0,d=.18,type="triangle",v=.15,to){if(S.quiet)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch(e){}}
+const sfx={tap(){tone(520,0,.07)},ok(){tone(660);tone(880,.1,.25)},no(){tone(210,0,.2,"sine")},hop(up){tone(up?380:560,0,.14,"sine",.16,up?620:330)},step(i){tone(330+i*24,0,.09)},whistle(){[0,.26].forEach((t,i)=>[622,784].forEach(f=>tone(f,t,i?.5:.18,"square",.04)))},chug(){for(let i=0;i<7;i++)tone(95,i*.15,.07,"square",.05)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.7+i*.12,.3))}};
+let voice=null;
+function pickVoice(){const v=window.speechSynthesis?speechSynthesis.getVoices():[],f=r=>v.find(x=>r.test(x.lang)&&/natural/i.test(x.name))||v.find(x=>r.test(x.lang));voice=f(/^sr/i)||f(/^(hr|bs)/i)||null}
+if(window.speechSynthesis){pickVoice();speechSynthesis.addEventListener("voiceschanged",pickVoice)}
+const LAT={љ:"lj",њ:"nj",џ:"dž",ђ:"đ",ж:"ž",ћ:"ć",ч:"č",ш:"š",а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",з:"z",и:"i",ј:"j",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"c"};
+function hush(){if(window.speechSynthesis)speechSynthesis.cancel()}
+function say(t){hush();if(!voice||S.quiet)return;t=t.toLowerCase();if(!/^sr/i.test(voice.lang))t=[...t].map(c=>LAT[c]||c).join("");const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.88;speechSynthesis.speak(u)}
+const opw=t=>t.op>0?"плус":"минус";
+const ask=t=>say(t.k==="sign"?`${NUM[t.a]}, ${NUM[t.b]}, ${NUM[t.c]}. Плус или минус?`:`Колико је ${NUM[t.a]} ${opw(t)} ${NUM[t.b]}?`);
+const tell=t=>say(`${NUM[t.a]} ${opw(t)} ${NUM[t.b]} је ${NUM[t.c]}`);
+
+/* ---------- ЕКРАНИ ---------- */
+let cur=0,G=null;
+const BACK='<button class="round" id="back" aria-label="Назад">⬅️</button>';
+function screen(h,game){G=null;hush();document.querySelectorAll(".conf").forEach(e=>e.remove());app.className=game?"game":"";app.innerHTML=h;scrollTo(0,0)}
+const on=(s,f)=>app.querySelectorAll(s).forEach(e=>e.onclick=()=>f(e));
+const paint=p=>document.documentElement.style.setProperty("--me",p.color);
+const badge=p=>`<b>${p.face}</b><span>${esc(p.name)}</span>`;
+function home(){
+  screen(`<div class="bar"><a class="round" href="../index.html" aria-label="Све игрице">🏠</a><div class="grow"></div><button class="round" id="par" aria-label="За родитеље">⚙️</button></div><div class="center"><h1>Панда и Зеко<br>возе возове</h1><div class="row">${S.players.map((p,i)=>`<button class="player" data-i="${i}" style="background:${p.color}"><b>${p.face}</b>${esc(p.name)}</button>`).join("")}<button class="player two" id="duo" style="background:#2f5fa8"><b>🐼🐰</b>Заједно</button></div></div>`);
+  on("[data-i]",e=>{cur=+e.dataset.i;sfx.whistle();map()});$("#duo").onclick=()=>{sfx.whistle();together()};$("#par").onclick=gate}
+function map(){const p=S.players[cur],o=openTo(p);paint(p);
+  screen(`<div class="bar">${BACK}<div class="who">${badge(p)}</div></div><div class="levels">${LEVELS.map((l,i)=>{const k=i>o&&!S.unlock;return `<button class="level ${i===o?"now":""} ${k?"lock":""}" data-l="${i}" ${k?"disabled":""}><div class="n">${k?"🔒<br>":""}${l.name}${i>1?`<br>${["14 − 4","17 − 4","13 − 5"][i-2]}`:""}</div><div class="st">${ACTS.map(a=>has(p,i,a[0])?"⭐":"<i>⭐</i>").join("")}</div></button>`}).join("")}</div><button class="trips" id="tr">🎫 Путовања: ${p.towns.length} / ${CITIES.length}</button>`);
+  $("#back").onclick=home;on("[data-l]",e=>{sfx.tap();level(+e.dataset.l)});$("#tr").onclick=()=>{sfx.tap();trips(p)}}
+function level(l){const p=S.players[cur];paint(p);
+  screen(`<div class="bar">${BACK}</div><div class="center"><h1>${LEVELS[l].name}</h1><div class="row">${ACTS.map(a=>`<button class="act ${has(p,l,a[0])?"done":""}" data-a="${a[0]}"><b>${a[1]}</b>${a[2]}${has(p,l,a[0])?" ⭐":""}</button>`).join("")}</div></div>`);
+  $("#back").onclick=map;on("[data-a]",e=>{const a=e.dataset.a;play(makeTasks(p,l,a),()=>level(l),()=>{(p.stars[l]=p.stars[l]||{})[a]=1;party([p],()=>a==="mental"?map():level(l))})})}
+function trips(p){screen(`<div class="bar">${BACK}<div class="who">${badge(p)}</div></div><div class="album">${CITIES.map(c=>p.towns.includes(c)?`<button class="town" data-c="${c}">${c.toUpperCase()}</button>`:'<div class="town no-t">?</div>').join("")}</div>`);
+  $("#back").onclick=map;on("[data-c]",e=>say(e.dataset.c))}
+function party(ps,then){
+  // сви путници стижу у исти град; бира се онај где још нису били
+  const fresh=CITIES.filter(c=>ps.some(p=>!p.towns.includes(c))),city=fresh.length?fresh[rnd(fresh.length)]:CITIES[rnd(CITIES.length)];
+  ps.forEach(p=>{if(!p.towns.includes(city))p.towns.push(city)});save();
+  screen(`<div class="center"><div style="font-size:clamp(70px,16vh,130px);line-height:1.1">${ps.map(p=>p.face).join("")}🎉</div><h1>Стигли смо!</h1><div class="city">${city.toUpperCase()}</div><button class="go" aria-label="Даље">➜</button></div>`);
+  sfx.whistle();sfx.win();say("Стигли смо! "+city);
+  for(let i=0;i<20;i++){const c=document.createElement("div");c.className="conf";c.textContent=["🎫","🎉","⭐"][i%3];c.style.left=rnd(95)+"vw";c.style.animationDelay=Math.random()*1.3+"s";document.body.append(c)}
+  $(".go").onclick=then}
+
+/* ---------- ЗАДАЦИ ---------- */
+const kk=t=>t.a+(t.op>0?"+":"−")+t.b;
+function makeTasks(p,l,k){const n=k==="mental"?8:6,L=LEVELS[l],pick=(s,m)=>s.map(x=>[Math.min(p.errs[kk(x)]||0,4)*.35+Math.random(),x]).sort((a,b)=>b[0]-a[0]).slice(0,m).map(x=>x[1]);
+  return shuf([...pick(L.plus,n/2),...pick(L.minus,n/2)]).map(x=>({...x,k,l,p,max:L.max}))}
+function together(){const ls=S.players.map(p=>{const l=openTo(p),used=new Set();return["board","line","sign","mental","mental"].map(k=>{const ts=makeTasks(p,l,k),t=ts.find(t=>!used.has(kk(t)))||ts[0];used.add(kk(t));return t})});
+  play(range(0,4).flatMap(i=>[ls[0][i],ls[1][i]]),home,()=>party(S.players,home))}
+
+/* ---------- ВОЖЊА ---------- */
+function play(q,quit,win){const ps=[...new Set(q.map(t=>t.p))],n0=q.length;
+  screen(`<div class="bar">${BACK}<div class="who" id="who"></div><div class="lines ${ps.length>1?"two":""}">${ps.map(p=>`<div class="line"><i>${p.face}</i><u>🏁</u></div>`).join("")}</div><button class="round" id="ear" aria-label="Чуј поново">🔊</button></div><div class="scene"><canvas id="cv" aria-hidden="true"></canvas><div id="expr" role="status"></div></div><div id="ctrl"></div>`,true);
+  $("#back").onclick=quit;
+  const g=G={q,i:0,n0,ps,win,t:0,timers:[],seat:[],plat:[],smoke:[],off:-1300,vel:0,max:5,mode:"train",pos:0,lo:0,cur:false,arcs:0,hot:[]};
+  size(g);$("#cv").onpointerdown=()=>{if(g.tap)g.tap();else if(!g.busy){sfx.whistle();puff(g,6)}};
+  next(g);let last=performance.now();
+  const loop=n=>{if(G!==g)return;const dt=Math.min((n-last)/1000,.05);last=n;update(g,dt);if(G!==g)return;draw(g);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+const after=(g,s,f)=>g.timers.push({at:g.t+s,f});
+function next(g){
+  document.querySelectorAll(".line").forEach((e,k)=>{const mine=g.q.filter(t=>t.p===g.ps[k]),done=g.q.slice(0,g.i).filter(t=>t.p===g.ps[k]);e.firstChild.style.left=`calc(${done.length/mine.length} * (100% - 58px))`});
+  if(g.i>=g.q.length)return after(g,.7,g.win);
+  const t=g.task=g.q[g.i];g.missed=0;g.busy=true;g.tap=null;paint(t.p);$("#who").innerHTML=badge(t.p);g.max=t.max;g.arcs=0;g.hot=[];g.gone=new Set();g.shut=t.k==="mental";
+  g.mode=t.k==="line"?"line":"train";g.seat=[];g.plat=[];$("#ctrl").innerHTML="";
+  $("#expr").innerHTML=`<span>${t.a}</span>${t.k==="sign"?'<span class="q" id="q">?</span>':`<span class="o ${t.op>0?"p":"m"}">${t.op>0?"+":"−"}</span>`}<span>${t.b}</span><span>=</span>${t.k==="sign"?`<span>${t.c}</span>`:'<span class="q" id="q">?</span>'}`;
+  $("#ear").onclick=()=>ask(t);const old=$(".help");if(old)old.remove();
+  if(g.mode==="line"){g.pos=t.a;const hi=Math.max(t.a,t.c),lw=Math.min(t.a,t.c),A=Math.max(0,hi-11),B=Math.max(A,Math.min(lw,Math.max(0,t.max-11)));g.lo=A+rnd(B-A+1);g.hi=Math.min(Math.max(t.max,10),g.lo+11);g.off=0;ready(g);ask(t);return}
+  const pal=()=>RIDERS[rnd(RIDERS.length)];for(let i=0;i<t.a;i++)g.seat.push({e:pal(),k:1,s:i});
+  if(t.op>0&&t.k!=="sign")for(let i=0;i<t.b;i++)g.plat.push({e:pal(),k:1,j:i});
+  // воз улази у станицу
+  g.off=-1300;g.drive={from:-1300,to:0,t:0,d:1.3};sfx.chug();after(g,1.35,()=>{ready(g);ask(t)})}
+function ready(g){const t=g.task;g.busy=false;({board,line:strip,sign,mental})[t.k](g,t)}
+function miss(g){sfx.no();const t=g.task;if(!g.missed&&!t.again&&g.q.length<g.n0+3)g.q.push({...t,again:true});g.missed++;t.p.errs[kk(t)]=(t.p.errs[kk(t)]||0)+1;save()}
+function solved(g){const t=g.task;g.busy=true;g.tap=null;sfx.ok();const q=$("#q");q.textContent=t.k==="sign"?(t.op>0?"+":"−"):t.c;q.classList.add("full");if(!g.missed&&t.p.errs[kk(t)]){t.p.errs[kk(t)]--;save()}}
+// воз одлази, па долази следећи задатак
+function leave(g,w){after(g,w,()=>{sfx.whistle();sfx.chug();puff(g,8);g.drive={from:0,to:1500,t:0,d:1.25};after(g,1.25,()=>{g.i++;next(g)})})}
+const seatNo=g=>g.seat.length;
+function hopIn(g,anew=true){const p=g.plat.shift();if(!p)return;const s=seatNo(g);const o=spot(g,p);g.seat.push(Object.assign(p,{fx:o[0]-g.off,fy:o[1],k:0,s,fresh:anew}));delete p.j;sfx.hop(true)}
+function hopOut(g){const p=g.seat.pop();if(!p)return;const o=spot(g,p);g.gone.add(p.s);delete p.s;g.plat.push(Object.assign(p,{fx:o[0],fy:o[1],k:0,j:g.plat.length,fresh:false}));sfx.hop(false)}
+function moveAll(g,then){const t=g.task,left=()=>t.op>0?t.c-g.seat.length:g.seat.length-t.c;const f=()=>{if(left()<=0)return after(g,.5,then);t.op>0?hopIn(g):hopOut(g);after(g,.2,f)};f()}
+
+/* СТАНИЦА: дете само уводи или изводи путнике, па броји */
+function board(g,t){let n=0;const b=document.createElement("button");b.className="go-in "+(t.op>0?"p":"m");
+  const lab=()=>b.textContent=`👆 ${t.op>0?"УЛАЗЕ":"ИЗЛАЗЕ"} ${n} / ${t.b}`;lab();$("#ctrl").append(b);
+  b.onclick=g.tap=()=>{if(n>=t.b)return;n++;t.op>0?hopIn(g):hopOut(g);lab();if(n===t.b){g.tap=null;after(g,.6,()=>{strip(g,t);ask(t)})}}}
+/* бројеви за одговор */
+function strip(g,t){const c=$("#ctrl");c.innerHTML="";const box=document.createElement("div");box.className="nums";c.append(box);
+  range(0,Math.max(t.max,5)).forEach(n=>{const b=document.createElement("button");b.className="num"+(n===11?" n11":"");b.textContent=n;b.onclick=()=>{if(g.busy)return;
+    if(n!==t.c){b.disabled=true;b.classList.add("no");miss(g);if(t.k==="line")g.arcs=t.b;if(t.k==="mental")openUp(g);if(t.k==="board"&&g.missed>1)g.count=true;return}
+    b.classList.add("ok");solved(g);
+    if(t.k==="line"){let k=0;const f=()=>{if(k++>=t.b){tell(t);return after(g,1.9,()=>{g.i++;next(g)})}g.goal=g.pos+t.op;g.hot.push(g.pos+t.op);g.step={from:g.pos,to:g.pos+t.op,t:0};sfx.step(g.pos+t.op);puff(g,1);after(g,.42,f)};after(g,.35,f)}
+    else if(t.k==="mental"){openUp(g);after(g,.3,()=>moveAll(g,()=>{tell(t);leave(g,1.5)}))}
+    else{tell(t);g.count=true;after(g,.1,()=>leave(g,1.7))}};box.append(b)});g.count=false}
+/* ПЛУС ИЛИ МИНУС */
+function sign(g,t){[[1,"+","p","Плус"],[-1,"−","m","Минус"]].forEach(([o,x,c,l])=>{const b=document.createElement("button");b.className="sg go-in "+c;b.style.padding=0;b.textContent=x;b.setAttribute("aria-label",l);
+  b.onclick=()=>{if(g.busy)return;if(o!==t.op){b.disabled=true;b.classList.add("no");return miss(g)}
+    solved(g);if(t.op>0)for(let i=0;i<t.b;i++)g.plat.push({e:RIDERS[rnd(RIDERS.length)],k:1,j:i});after(g,.4,()=>moveAll(g,()=>{tell(t);leave(g,1.5)}))};$("#ctrl").append(b)})}
+/* НАПАМЕТ: завесе су спуштене, сијалица их диже */
+function openUp(g){g.shut=false;const h=$(".help");if(h)h.remove()}
+function mental(g,t){strip(g,t);const h=document.createElement("button");h.className="help";h.textContent="💡";h.setAttribute("aria-label","Покажи путнике");h.onclick=()=>{sfx.tap();openUp(g)};$(".scene").append(h)}
+
+/* ---------- ВРЕМЕ ---------- */
+function update(g,dt){g.t+=dt;const due=g.timers.filter(x=>x.at<=g.t);g.timers=g.timers.filter(x=>x.at>g.t);for(const x of due){x.f();if(G!==g)return}
+  if(g.drive){const d=g.drive;d.t+=dt;const u=Math.min(1,d.t/d.d),e=d.to?u*u:1-(1-u)**2;g.off=d.from+(d.to-d.from)*e;if(rnd(5)===0)puff(g,1);if(u>=1)g.drive=null}
+  if(g.step){g.step.t+=dt/.36;g.pos=g.step.from+(g.step.to-g.step.from)*Math.min(1,g.step.t);if(g.step.t>=1){g.pos=g.step.to;g.step=null}}
+  [...g.seat,...g.plat].forEach(p=>{if(p.k<1)p.k=Math.min(1,p.k+dt/.38)});
+  g.smoke=g.smoke.filter(s=>{s.y-=38*dt;s.x-=14*dt;s.r+=11*dt;s.l-=dt*.7;return s.l>0})}
+
+/* ---------- ЦРТАЊЕ ---------- */
+function size(g){const c=$("#cv");if(!c)return;const w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+  const W=g.mode==="line"?660:g.max>10?935:590;g.s=Math.max(.05,Math.min(c.width/W,c.height/430));g.VW=c.width/g.s;g.H=c.height/g.s;g.ox=(g.VW-W)/2;g.W=W;g.ry=g.H-Math.max(140,Math.min(210,g.H*.27))}
+const WAG=332,CELL=59,nWag=g=>g.max>10?2:1;
+// седишта: 5 горе и 5 доле, па један вагон држи тачно десет путника
+const seatXY=(g,i)=>[g.ox+14+Math.floor(i/10)*(WAG+14)+20+(i%5)*CELL+CELL/2,g.ry-24-(i%10<5?113:47)];
+const platXY=(g,j)=>[g.ox+44+j*(g.max>10?66:54),g.ry+70+(j%2)*7];
+function spot(g,p){const [x,y]=p.s!==undefined?[seatXY(g,p.s)[0]+g.off,seatXY(g,p.s)[1]]:platXY(g,p.j);if(p.k>=1||p.fx===undefined)return[x,y];const f=p.fx+(p.s!==undefined?g.off:0),u=p.k;return[f+(x-f)*u,p.fy+(y-p.fy)*u-Math.sin(u*Math.PI)*46]}
+const locoX=g=>g.mode==="line"?lineX(g,g.pos):g.ox+g.off+14+nWag(g)*(WAG+14)+8;
+const lineX=(g,n)=>g.ox+36+(n-g.lo)*(g.W-72)/(g.hi-g.lo);
+function puff(g,n){const lm=g.mode==="line",x=locoX(g)+(lm?18:150),y=g.ry-(lm?92:172);for(let i=0;i<n;i++)g.smoke.push({x:x+rnd(16)-8,y:y-i*9,r:7+rnd(9),l:1})}
+function draw(g){const c=$("#cv");if(!c)return;size(g);const x=c.getContext("2d"),{VW,H,ry}=g,t=g.t;x.setTransform(g.s,0,0,g.s,0,0);
+  const R=(a,b,w,h,f,r=0)=>{x.fillStyle=f;x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h);x.fill()},O=(a,b,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+  const em=(e,a,b,z)=>{x.font=z+'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';x.fillStyle="#000";x.fillText(e,a,b)},tx=(s,a,b,z,f)=>{x.font=`900 ${z}px "Segoe UI",sans-serif`;x.fillStyle=f;x.fillText(s,a,b)};
+  x.textAlign="center";x.textBaseline="middle";
+  const sky=x.createLinearGradient(0,0,0,ry);sky.addColorStop(0,"#8fd0ee");sky.addColorStop(1,"#fdeed2");R(0,0,VW,H,sky);O(VW-70,H*.17,34,"#ffd45e");
+  for(let i=0;i<4;i++){const a=(i*VW/3+t*7)%(VW+240)-120,b=H*.1+(i*53)%90;x.globalAlpha=.85;O(a,b,20,"#fff");O(a+26,b-9,26,"#fff");O(a+56,b,20,"#fff");x.globalAlpha=1}
+  const hill=(a,k,f,z)=>{x.fillStyle=f;x.beginPath();x.moveTo(0,H);for(let i=0;i<=VW+20;i+=20)x.lineTo(i,ry-a-z*Math.sin(i*k+a));x.lineTo(VW,H);x.fill()};
+  hill(120,.007,"#a9cfa0",44);hill(62,.011,"#83bd74",26);
+  for(let i=0;i<VW/120;i++){const a=i*120+(i*47)%60,z=.8+(i*31%50)/100,b=ry-22-(i*29)%26;R(a-4*z,b-22*z,8*z,30*z,"#7a5234");O(a,b-44*z,26*z,"#3f8a48");O(a-15*z,b-30*z,18*z,"#4a9a52");O(a+15*z,b-30*z,18*z,"#357c40")}
+  R(0,ry-16,VW,H-ry+16,"#6fb05f");
+  // шине
+  R(0,ry-2,VW,20,"#b8a58e");for(let i=0;i<VW;i+=26)R(i,ry,13,16,"#7b5a42",2);R(0,ry-3,VW,5,"#5d6470");
+  if(g.mode==="line")lineScene(g,x,{R,O,em,tx});else{
+    const X=g.ox+g.off,bot=ry-3,col=g.task.p.color;
+    for(let w=0;w<nWag(g);w++){const wx=X+14+w*(WAG+14);R(wx-12,bot-26,20,7,"#3a3a44");R(wx,bot-176,WAG,156,col,14);R(wx+6,bot-184,WAG-12,13,"#fff6e4",6);R(wx,bot-104,WAG,6,"#ffffff50");
+      for(let i=0;i<10;i++){const k=w*10+i,[sx,sy]=seatXY(g,k),x0=sx+0,on=g.seat[k];R(x0-25,sy-27,50,54,g.gone.has(k)?"#f3b9ae":on&&on.fresh&&on.k>=1?"#bfe8b5":"#fdf3dc",9)}
+      for(const q of[40,96,WAG-96,WAG-40])wheel(x,wx+q,bot-12,15,(X+t*0)/15)}
+    loco(g,x,{R,O,em},locoX(g),bot,1,X/15);
+    g.seat.forEach(p=>{const[a,b]=spot(g,p);em(p.e,a,b,40)});
+    if(g.count)g.seat.forEach((p,i)=>{const[a,b]=spot(g,p);O(a+17,b+17,12,"#2a2438");tx(i+1,a+17,b+18,15,"#fff")});
+    if(g.shut)for(let k=0;k<nWag(g)*10;k++){const[sx,sy]=seatXY(g,k);R(sx+g.off*0-25,sy-27,50,54,"#d9b98c",9);for(let j=0;j<4;j++)R(sx-20+j*12,sy-24,3,48,"#c29d6b")}
+    // перон испред воза
+    R(0,ry+34,VW,H,"#d8cdbd");R(0,ry+34,VW,9,"#f2c230");for(let i=0;i<VW;i+=70)R(i,ry+52,2,H,"#c4b7a4");
+    if(!g.shut)g.plat.forEach(p=>{if(p.k>=1||p.s===undefined){const[a,b]=spot(g,p);x.globalAlpha=.16;x.fillStyle="#000";x.beginPath();x.ellipse(platXY(g,p.j)[0],platXY(g,p.j)[1]+25,20,6,0,0,7);x.fill();x.globalAlpha=1;em(p.e,a,b,44)}});
+  }
+  g.smoke.forEach(s=>{x.globalAlpha=Math.max(0,s.l*.7);O(s.x,s.y,s.r,"#fff")});x.globalAlpha=1}
+function wheel(x,a,b,r,rot){x.fillStyle="#2f2f3a";x.beginPath();x.arc(a,b,r,0,7);x.fill();x.fillStyle="#c9ced8";x.beginPath();x.arc(a,b,r*.6,0,7);x.fill();x.strokeStyle="#2f2f3a";x.lineWidth=r*.16;x.beginPath();for(let i=0;i<3;i++){const u=rot+i*Math.PI/3;x.moveTo(a+Math.cos(u)*r*.6,b+Math.sin(u)*r*.6);x.lineTo(a-Math.cos(u)*r*.6,b-Math.sin(u)*r*.6)}x.stroke()}
+// локомотива гледа удесно; у кабини је Панда или Зеко
+function loco(g,x,{R,O,em},X,bot,z,rot){const c=g.task.p.color,r=(a,b,w,h,f,q)=>R(X+a*z,bot+b*z,w*z,h*z,f,(q||0)*z);
+  r(-10,-30,190,14,"#3a3a44",4);r(74,-96,92,68,c,22);r(84,-96,7,68,"#ffc940");r(128,-96,7,68,"#ffc940");r(138,-134,24,42,"#3a3a44",3);r(130,-144,40,14,"#c8402f",4);r(98,-110,22,16,"#ffc940",8);
+  r(-4,-152,82,126,c,8);r(-14,-164,102,16,"#c8402f",7);r(5,-140,64,64,"#fff6e4",9);em(g.task.p.face,X+37*z,bot-106*z,54*z);O(X+168*z,bot-66*z,9*z,"#fff3b0");
+  x.fillStyle="#c8402f";x.beginPath();x.moveTo(X+166*z,bot-32*z);x.lineTo(X+200*z,bot-4*z);x.lineTo(X+160*z,bot-4*z);x.fill();
+  wheel(x,X+24*z,bot-19*z,20*z,rot);wheel(x,X+88*z,bot-13*z,14*z,rot*1.3);wheel(x,X+128*z,bot-13*z,14*z,rot*1.3)}
+function lineScene(g,x,d){const t=g.task,{R,O,tx}=d,ry=g.ry;
+  for(let n=g.lo;n<=g.hi;n++){const X=lineX(g,n),hot=g.hot.includes(n),st=n===t.a;R(X-3,ry+12,6,30,"#5d6470");R(X-23,ry+36,46,46,hot?"#ffc940":st?"#1f4e9c":"#fff",9);tx(n,X,ry+60,n>9?28:32,hot?"#2a2438":st?"#fff":"#2a2438")}
+  // после грешке: скокови показују смер и број корака
+  if(g.arcs){x.strokeStyle=t.op>0?"#2e8b46":"#c8402f";x.lineWidth=5;x.lineCap="round";for(let i=0;i<g.arcs;i++){const A=lineX(g,t.a+i*t.op),B=lineX(g,t.a+(i+1)*t.op);x.beginPath();x.moveTo(A,ry-4);x.quadraticCurveTo((A+B)/2,ry-56,B,ry-4);x.stroke()}}
+  const X=lineX(g,g.pos);loco(g,x,d,X-40,ry-3,.46,X/9);
+  const a=t.op>0?1:-1,bx=g.VW/2,by=ry-Math.min(170,g.H*.34);x.save();x.translate(bx,by);x.scale(a,1);x.fillStyle=a>0?"#2e8b46":"#c8402f";x.globalAlpha=.85;x.beginPath();x.moveTo(-62,-13);x.lineTo(22,-13);x.lineTo(22,-34);x.lineTo(66,0);x.lineTo(22,34);x.lineTo(22,13);x.lineTo(-62,13);x.fill();x.restore();x.globalAlpha=1;tx((a>0?"+":"−")+t.b,bx-a*14,by+1,23,"#fff")}
+
+/* ---------- ЗА РОДИТЕЉЕ ---------- */
+function gate(){const a=6+rnd(4),b=6+rnd(4);screen(`<div class="bar">${BACK}</div><div class="center"><form class="panel"><h2>За родитеље</h2><label>Колико је ${a} × ${b}? <input type="number" id="ans" autocomplete="off"></label><button class="btn">Уђи</button></form></div>`);
+  $("#back").onclick=home;$("#ans").focus();$("form").onsubmit=e=>{e.preventDefault();+$("#ans").value===a*b?parents():($("#ans").value="")}}
+function parents(){const hard=p=>Object.entries(p.errs).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0].replace(/([+−])/," $1 ")).join(", ")||"за сада ништа";
+  screen(`<div class="bar">${BACK}</div><div class="panel"><h2>Деца</h2>${S.players.map((p,i)=>`<label>${p.face} <input type="text" maxlength="12" data-n="${i}" value="${esc(p.name)}"> Ниво ${openTo(p)+1} од ${LEVELS.length}. За вежбу: <b>${hard(p)}</b></label>`).join("")}
+  <h2>Како се учи</h2><p>Станица: дете само уводи или изводи путнике, па броји. Вагон има тачно десет места, па се види прелазак преко десетице. Пруга: плус вози унапред, минус уназад. Плус или минус: дете бира знак. Напамет: завесе су спуштене, а сијалица их диже.</p>
+  <h2>Подешавања</h2><label><input type="checkbox" id="qt" ${S.quiet?"checked":""}> Без звука</label><label><input type="checkbox" id="unl" ${S.unlock?"checked":""}> Откључај све нивое</label><p>${voice?"Глас рачунара: "+esc(voice.name):"Овај прегледач нема српски глас. Обично га има Microsoft Edge (уз интернет)."}</p>
+  <h2>Почни испочетка</h2>${S.players.map((p,i)=>`<button class="btn" data-z="${i}">Обриши напредак: ${esc(p.name)}</button>`).join("")}</div>`);
+  $("#back").onclick=home;app.querySelectorAll("[data-n]").forEach(e=>e.oninput=()=>{const i=+e.dataset.n;S.players[i].name=e.value.trim()||["Панда","Зеко"][i];saveName(i,e.value.trim());save()});
+  $("#qt").onchange=e=>{S.quiet=e.target.checked;save()};$("#unl").onchange=e=>{S.unlock=e.target.checked;save()};
+  on("[data-z]",e=>{const p=S.players[+e.dataset.z];if(confirm(`Обрисати сав напредак (${p.name})?`)){p.stars={};p.errs={};p.towns=[];save();parents()}})}
+home();
+</script>
+</body>
+</html>
