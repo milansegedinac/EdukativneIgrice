@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="sr-Cyrl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Пецај са нама</title>
+<style>
+:root{--ink:#16323a;--card:#fdfaf0;--water:#2f8a8f;--deep:#12474f;--reed:#6f8f3a;--cork:#e2562f;--sun:#f6c445;--me:#2f7fd6}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;color:var(--ink);background:linear-gradient(#cfe9e6 0 34%,#5fb0ae 34%,#1f6a70) fixed;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:5px solid var(--sun);outline-offset:2px}
+button:active{transform:translateY(3px)}
+#app{min-height:100%;display:flex;flex-direction:column;max-width:1200px;margin:auto;padding:12px 14px 16px}
+#app.game{height:100%}
+.bar{display:flex;align-items:center;gap:10px;min-height:60px}
+.grow{flex:1}
+.round{width:58px;height:58px;flex:none;border-radius:50%;background:var(--card);font-size:27px;box-shadow:0 4px 0 #0003}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center}
+h1{font-size:clamp(38px,8vw,78px);font-weight:900;line-height:1.05}
+.row{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.player{width:195px;padding:16px 10px;border-radius:24px;color:#fff;font-weight:800;font-size:26px;box-shadow:0 6px 0 #0004}
+.player b{display:block;font-size:68px;line-height:1.2}
+.place{width:250px;border-radius:22px;background:var(--card);padding:10px 10px 14px;font-weight:900;font-size:27px;letter-spacing:.05em;box-shadow:0 6px 0 #0004}
+.place img{display:block;width:100%;height:112px;object-fit:contain;border-radius:14px;margin-bottom:8px}
+.place small{display:block;font-size:17px;font-weight:700;letter-spacing:0}
+.lev{padding:10px 20px;border-radius:40px;background:#fdfaf0b0;font-weight:800;font-size:20px;border:4px solid transparent}
+.lev.on{background:var(--card);border-color:var(--cork)}
+.album-b{background:var(--sun);border-radius:40px;padding:12px 26px;font-size:22px;font-weight:800;box-shadow:0 5px 0 #0003}
+.who{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:800;background:var(--me);color:#fff;border-radius:40px;padding:5px 16px 5px 10px}
+.who b{font-size:28px;line-height:1}
+#msg{font-size:clamp(20px,3.6vw,32px);font-weight:900;text-align:center}
+#cv{flex:1;min-height:0;width:100%;border-radius:20px;display:block;cursor:crosshair}
+/* писање назива */
+.spell{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2.6vh,26px)}
+.photo{position:relative;background:linear-gradient(#e9f5f2,#c5e3de);border-radius:26px;width:min(100%,680px);padding:4px 10px}
+.photo img{display:block;width:100%;max-height:33vh;object-fit:contain}
+.slots{display:flex;gap:clamp(3px,.8vw,9px);width:100%;max-width:900px;justify-content:center}
+.slot{flex:0 1 84px;min-width:0;height:clamp(50px,10vw,92px);border-radius:12px;background:#fdfaf040;border:4px dashed var(--card);color:var(--card);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(25px,6.6vw,62px);line-height:1}
+.slot.f{background:var(--card);color:var(--ink);border-style:solid}
+.slot.next{border-color:var(--sun);background:#f6c44560}
+.tiles{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:860px}
+.tile{width:clamp(56px,9vw,88px);height:clamp(60px,9.4vw,92px);border-radius:16px;background:var(--card);font-size:clamp(34px,6vw,56px);font-weight:900;line-height:1;box-shadow:0 5px 0 #0004}
+.tiles.abc{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;width:100%}
+.tiles.abc .tile{width:auto;height:clamp(46px,8vw,66px);font-size:clamp(26px,4.6vw,42px);border-radius:12px}
+.no{animation:shake .4s}.pop{animation:pop .35s}
+@keyframes shake{25%{transform:translateX(-9px)}50%{transform:translateX(9px)}75%{transform:translateX(-5px)}}
+@keyframes pop{40%{transform:scale(1.2)}}
+.facts{font-size:clamp(21px,3.6vw,30px);font-weight:800;color:#fff;text-align:center;min-height:1.4em}
+.facts b{background:var(--sun);color:var(--ink);border-radius:30px;padding:2px 16px;margin-left:8px;display:inline-block}
+.go{background:var(--cork);color:#fff;border-radius:50%;width:88px;height:88px;font-size:42px;box-shadow:0 6px 0 #0004}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px;margin-top:12px}
+.fish{background:var(--card);border-radius:18px;padding:6px 8px 10px;text-align:center;font-weight:900;font-size:17px;letter-spacing:.03em}
+.fish img{display:block;width:100%;aspect-ratio:2}
+.fish small{display:block;font-weight:700;letter-spacing:0;font-size:15px}
+.fish.no-c{background:#fdfaf060}.fish.no-c img{filter:brightness(0);opacity:.35}
+.panel{background:var(--card);border-radius:20px;padding:24px;margin-top:12px;font-size:18px;line-height:1.5;text-align:left}
+.panel h2{font-size:22px;margin:22px 0 8px}.panel h2:first-child{margin-top:0}.panel p{max-width:70ch}
+.panel label{display:block;margin:8px 0}
+.panel input[type=text],.panel input[type=number]{font:inherit;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;width:170px;background:#fff}
+.panel input[type=checkbox]{width:22px;height:22px;vertical-align:-4px}
+.btn{background:var(--ink);color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;margin:6px 8px 0 0}
+@media(max-width:620px){.player{width:148px;font-size:21px}.player b{font-size:52px}.place{width:158px;font-size:20px}.place img{height:74px}.place small{font-size:14px}.lev{font-size:17px;padding:8px 13px}.tiles.abc{grid-template-columns:repeat(6,1fr)}.album{grid-template-columns:repeat(2,1fr)}}
+@media(max-height:520px){#app{padding:6px 14px}.bar{min-height:44px}.round{width:44px;height:44px;font-size:20px}.photo img{max-height:30vh}.spell{gap:7px}.slot{height:44px;font-size:28px}.tile{width:48px;height:48px;font-size:30px}.tiles.abc{grid-template-columns:repeat(15,1fr)}.tiles.abc .tile{height:38px;font-size:22px}.go{width:56px;height:56px;font-size:28px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* =====================  РИБЕ  =====================
+ cm: дужина од-до | z: 0 површина, 1 средина, 2 дно | w: где живи (Д Дунав, Р Дрина, Б бара)
+ sh: облик тела, sy: висина | c: леђа, бок, стомак | f: горња, доња пераја
+ D: леђна пераја [почетак, крај, висина, облик] | A: подрепно | t: реп | m: уста | b: брчићи | p: шара */
+const FISH=[
+{n:"ШАРАН",cm:[30,90],z:2,w:"ДБ",sh:"carp",c:["#6b5420","#c08f35","#ecd28c"],f:["#7a5a2a","#b8642e"],D:[[.36,.78,34,"long"]],A:[.74,.86,26],t:"fork",m:"low",b:"carp",p:"scales"},
+{n:"СОМ",cm:[60,230],z:2,w:"ДБ",sh:"som",c:["#2e3430","#5d6353","#cfc9ae"],f:["#3a3f38","#4a4a42"],D:[[.3,.35,20,"tri"]],A:[.46,.98,20],t:"small",m:"wide",b:"som",p:"mottle",eye:4},
+{n:"СМУЂ",cm:[35,90],z:1,w:"ДБ",sh:"zander",c:["#52604c","#a3ab86","#f1efe0"],f:["#8b8f6c","#c9b98c"],D:[[.28,.54,32,"spiny"],[.57,.83,28,"long"]],A:[.66,.8,24],t:"fork",m:"big",p:"bars",finSpots:1,eyeC:"#c9d3c0",eye:8.5,teeth:1},
+{n:"БУЦОВ",cm:[35,75],z:0,w:"ДР",sh:"slim",c:["#4c6470","#c3d0d3","#fbfdfb"],f:["#66757b","#c06a55"],D:[[.44,.55,38,"tri"]],A:[.66,.82,30],t:"bigfork",m:"up2",eye:5.5},
+{n:"ШТУКА",cm:[40,110],z:1,w:"ДРБ",sh:"pike",c:["#4b5f22","#88993c","#f0edc6"],f:["#a3783a","#b57a36"],D:[[.76,.93,32,"round"]],A:[.79,.93,27],t:"fork",m:"duck",p:"pike",eyeC:"#e8c640",pel:.55},
+{n:"КЕЧИГА",cm:[30,70],z:2,w:"Д",sh:"sturg",c:["#5a4a3a","#97836a","#f1e7d2"],f:["#8b7a66","#a08e78"],D:[[.79,.89,22,"tri"]],A:[.85,.92,16],t:"shark",m:"sturg",b:"sturg",p:"scutes",eye:4.5,pel:.72},
+{n:"МОРУНА",cm:[120,300],z:2,w:"Д",sh:"beluga",c:["#3c4854","#8796a1","#f4f5f0"],f:["#5e6b76","#8d989f"],D:[[.78,.89,25,"tri"]],A:[.85,.92,18],t:"shark",m:"sturg",b:"sturg",p:"scutes",eye:4,pel:.72},
+{n:"ДЕВЕРИКА",cm:[25,60],z:2,w:"ДБ",sh:"bream",c:["#4b4a3a","#a08f64","#dfd5b0"],f:["#4d4c44","#5a564b"],D:[[.44,.56,50,"tri"]],A:[.58,.92,30],t:"bigfork",m:"low",p:"scales",eye:6},
+{n:"КРУПАТИЦА",cm:[15,30],z:2,w:"ДБ",sh:"bream",sy:.88,c:["#66787a","#cfd8d6","#fff"],f:["#7c8788","#d9805f"],D:[[.44,.56,46,"tri"]],A:[.62,.9,26],t:"fork",m:"low",p:"scales",eye:9.5},
+{n:"БАБУШКА",cm:[15,40],z:2,w:"ДБ",sh:"carp",sy:1.06,c:["#59634f","#aeb39c","#eeecdc"],f:["#6a7060","#8b8c78"],D:[[.38,.78,32,"long"]],A:[.75,.86,24],t:"fork",m:"term",p:"scales"},
+{n:"КАРАШ",cm:[12,30],z:2,w:"Б",sh:"round",c:["#76591c","#d6a030","#f6d980"],f:["#8a5a22","#c96a28"],D:[[.36,.8,36,"round"]],A:[.74,.87,25],t:"soft",m:"term",p:"scales"},
+{n:"АМУР",cm:[40,100],z:1,w:"ДБ",sh:"slim",sy:1.12,c:["#5c6233","#b9b377","#f3eecb"],f:["#6c6b45","#8c835a"],D:[[.43,.53,34,"tri"]],A:[.75,.85,25],t:"bigfork",m:"term",p:"bigscales",eye:5.5},
+{n:"ТОЛСТОЛОБИК",cm:[40,100],z:0,w:"ДБ",sh:"bighead",c:["#5a6a70","#bfcac8","#f8faf5"],f:["#66716f","#7e8783"],D:[[.48,.57,32,"tri"]],A:[.65,.82,28],t:"bigfork",m:"sup",p:"fine",eye:6,eyeLow:1,gill:.29},
+{n:"МРЕНА",cm:[25,70],z:2,w:"ДР",sh:"slim",sy:.95,c:["#6a5a2e","#bb9d55","#f6ecc4"],f:["#8a7038","#d9823e"],D:[[.4,.52,38,"tri"]],A:[.72,.8,28],t:"bigfork",m:"inf",b:"mrena",p:"fine",eye:5},
+{n:"КЛЕН",cm:[20,55],z:0,w:"ДР",sh:"slim",sy:1.1,c:["#4e5a45","#bfc3a6","#fbf9ea"],f:["#50544a","#d9573a"],D:[[.46,.56,34,"tri"]],A:[.7,.8,28,"round"],t:"darkfork",m:"wideterm",p:"bigscales",eye:6.5},
+{n:"СКОБАЉ",cm:[20,50],z:2,w:"ДР",sh:"slim",c:["#4f626a","#c5d1d2","#fff"],f:["#6e7779","#e07a58"],D:[[.43,.53,34,"tri"]],A:[.68,.79,25],t:"bigfork",m:"inf",p:"fine",nose:1},
+{n:"НОСАРА",cm:[20,40],z:2,w:"Д",sh:"silver",c:["#3f5160","#b9c5c8","#fbfaf0"],f:["#5a666c","#e39043"],D:[[.44,.53,38,"tri"]],A:[.62,.83,28],t:"bigfork",m:"inf",p:"fine",nose:2},
+{n:"ЈАЗ",cm:[25,55],z:1,w:"ДБ",sh:"silver",sy:.98,c:["#52636a","#c7ccb9","#fbf8ea"],f:["#7a7470","#d8503a"],D:[[.45,.55,34,"tri"]],A:[.68,.81,27],t:"fork",m:"term",p:"scales",eyeC:"#ecc545",eye:7},
+{n:"БОДОРКА",cm:[12,30],z:1,w:"ДБ",sh:"silver",c:["#4a6a78","#cbd7d8","#fff"],f:["#a0705a","#e36a35"],D:[[.43,.54,36,"tri"]],A:[.68,.8,25],t:"fork",m:"term",p:"scales",eyeC:"#d92f1e",eye:8.5},
+{n:"ЦРВЕНПЕРКА",cm:[12,30],z:0,w:"Б",sh:"silver",sy:1.18,c:["#5d6430","#d9b95a","#fbf1c4"],f:["#d5391f","#e6301c"],D:[[.54,.65,34,"tri"]],A:[.71,.84,27],t:"fork",tc:"#e0351f",m:"sup",p:"scales",eyeC:"#f0a531",eye:7.5},
+{n:"ПЛОТИЦА",cm:[20,40],z:2,w:"Р",sh:"slim",sy:1.05,c:["#3f5660","#c4ced2","#fff"],f:["#77807f","#e8893a"],D:[[.42,.53,38,"tri"]],A:[.68,.81,26],t:"fork",tc:"#d88a56",m:"inf",p:"scales",eyeC:"#efc36a",eye:7},
+{n:"БАНДАР",cm:[12,40],z:1,w:"ДБ",sh:"perch",c:["#4b6128","#a2ab4c","#f7f1cf"],f:["#7e8a63","#e2431f"],D:[[.25,.55,38,"spiny"],[.58,.74,30,"long"]],A:[.68,.79,27],t:"fork",tc:"#e2502a",m:"big",p:"perch",dot:1,eyeC:"#e2bb45",eye:8},
+{n:"ЛИЊАК",cm:[18,45],z:2,w:"Б",sh:"tench",c:["#37451f","#78803a","#d9b65a"],f:["#3f4a2b","#4b5230"],D:[[.44,.56,38,"round"]],A:[.7,.79,30,"round"],t:"square",m:"term",b:"one",p:"fine",eyeC:"#d8401e",eye:5},
+{n:"ПАСТРМКА",cm:[18,50],z:1,w:"Р",sh:"trout",c:["#5b4a20","#c39a45","#f8e6a6"],f:["#8c6e35","#d28a35"],D:[[.4,.54,32,"tri"]],A:[.69,.79,26],t:"square",m:"big",p:"trout",ad:"#d3482a",eye:7.5},
+{n:"МЛАДИЦА",cm:[50,120],z:1,w:"Р",sh:"trout",sy:.82,c:["#5a463a","#b97f60","#f5dfcb"],f:["#8b5b45","#c0634a"],D:[[.44,.55,30,"tri"]],A:[.73,.82,25],t:"fork",tc:"#c4543a",m:"big",p:"dots",ad:"#a85a42",eye:5.5},
+{n:"ЛИПЉЕН",cm:[20,45],z:1,w:"Р",sh:"slim",sy:1.02,c:["#4b5a5a","#b3b9a4","#f7f3df"],f:["#8a4a6a","#b98a4c"],D:[[.27,.56,56,"sail"]],A:[.72,.81,22],t:"fork",tc:"#8d8672",m:"small",p:"lines",ad:"#8f7568",eye:7.5},
+{n:"МАНИЋ",cm:[25,65],z:2,w:"ДР",sh:"som",sy:.8,c:["#45401f","#8e8143","#efe5b8"],f:["#655a30","#7c6f3e"],D:[[.33,.42,18,"round"],[.45,.97,20,"round"]],A:[.52,.97,17,"round"],t:"small",m:"term",b:"chin",p:"marble",eye:5.5,pel:.2},
+{n:"УКЛИЈА",cm:[8,18],z:0,w:"ДБ",sh:"slim",sy:.78,c:["#3f7a78","#d5e4e4","#fff"],f:["#8aa3a3","#c5cfca"],D:[[.55,.63,26,"tri"]],A:[.64,.84,22],t:"bigfork",m:"sup",p:"fine",eye:9},
+{n:"САБЉАРКА",cm:[20,45],z:0,w:"Д",sh:"saber",c:["#51717a","#d3dedf","#fff"],f:["#8d9a9a","#b9bdb0"],D:[[.69,.75,20,"tri"]],A:[.66,.94,24],t:"bigfork",m:"sup",p:"wave",eye:8.5,pec:1.9},
+{n:"ЧИКОВ",cm:[12,28],z:2,w:"Б",sh:"eel",sy:1.2,c:["#4a3212","#b98a3c","#e9a850"],f:["#7e5c2a","#94682c"],D:[[.55,.65,24,"round"]],A:[.74,.82,18,"round"],t:"fan",m:"inf",b:"loach",p:"stripes",eye:4,pel:.58},
+{n:"ЦВЕРГЛАН",cm:[12,30],z:2,w:"Б",sh:"cat",c:["#2f2a20","#6b5b39","#e8d696"],f:["#3a3327","#4a402e"],D:[[.3,.4,36,"tri"]],A:[.6,.84,26,"round"],t:"square",m:"wide",b:"cat",ad:"#3a3327",eye:4.5},
+{n:"СУНЧИЦА",cm:[8,18],z:0,w:"Б",sh:"sun",c:["#3f6a52","#7fae8e","#f39a2e"],f:["#6f8a5a","#d99a3a"],D:[[.3,.56,30,"spiny"],[.55,.78,36,"round"]],A:[.6,.8,32,"round"],t:"soft",m:"small",p:"sun",eye:8.5,ear:1,eyeC:"#d8532a"},
+{n:"ЈЕГУЉА",cm:[40,90],z:2,w:"Д",sh:"eel",c:["#33391f","#6f7440","#efe3a6"],f:["#4a4d2c","#6d6a42"],D:[[.32,1.12,13,"eel"]],A:[.45,1.12,12,"eel"],t:"none",m:"term",eye:5,wave:1,pel:0},
+{n:"ПЕШ",cm:[7,14],z:2,w:"Р",sh:"goby",c:["#4d3d28","#9a7f56","#eadfc4"],f:["#8a7048","#a98a58"],D:[[.32,.48,18,"round"],[.51,.88,26,"round"]],A:[.56,.86,20,"round"],t:"fan",m:"wide",p:"marble",eye:7,eyeTop:1,pec:2.1,pel:.26},
+{n:"ГЛАВОЧ",cm:[8,20],z:2,w:"Д",sh:"goby",sy:.86,c:["#57482f","#ab946a","#f0e8d0"],f:["#a3916c","#b5a27c"],D:[[.29,.44,27,"round"],[.48,.88,28,"long"]],A:[.54,.87,20,"round"],t:"fan",m:"wideterm",p:"patches",dot:1,eye:6.5,eyeTop:1,pec:1.5,pel:.24},
+{n:"КРКУША",cm:[8,15],z:2,w:"ДР",sh:"slim",sy:.85,c:["#5f573d","#b9b191","#f8f4e4"],f:["#a89c78","#c7bb95"],D:[[.4,.5,32,"tri"]],A:[.7,.78,22],t:"fork",tc:"#b5a980",m:"inf",b:"one",p:"row",eye:8.5,finSpots:1},
+{n:"БАЛАВАЦ",cm:[8,18],z:2,w:"ДБ",sh:"perch",sy:.86,c:["#5c5632","#b2a767","#f5efd3"],f:["#93895a","#c9b98a"],D:[[.27,.8,32,"ruffe"]],A:[.67,.78,22],t:"fork",m:"term",p:"dots",finSpots:1,eye:11,eyeC:"#7f7aa0"},
+{n:"ВРЕТЕНАР",cm:[15,40],z:2,w:"ДР",sh:"eel",sy:1.45,c:["#6b5434","#bd9d66","#f5ead0"],f:["#a08a60","#c2ad80"],D:[[.28,.46,26,"spiny"],[.54,.76,24,"long"]],A:[.56,.72,18],t:"fork",m:"inf",p:"slant",eye:7,eyeTop:1}
+];
+const PLACE={"Д":["ДУНАВ","велика река",["#bfe3ea","#3c8f8c","#114a50","#7d6b4c"]],"Р":["ДРИНА","брза и хладна",["#c7e8f2","#3fa9b0","#17606f","#8d9290"]],"Б":["БАРА","мирна вода",["#d9ebcf","#7a9a4b","#36532a","#4c4327"]]};
+const LEVELS=[["🟢","Допуни"],["🟡","Сложи"],["🔴","Напиши"]];
+const ABC="АБВГДЂЕЖЗИЈКЛЉМНЊОПРСТЋУФХЦЧЏШ";
+
+/* ---------- ЦРТАЊЕ РИБЕ (SVG, глава лево, 400×200) ---------- */
+const KN=[0,.07,.18,.38,.6,.82,1];
+const SH={carp:[[3,20,38,57,47,24,15],[6,18,32,42,38,22,14]],bream:[[2,18,46,76,58,26,13],[6,20,42,58,48,24,12]],round:[[3,24,50,70,60,28,16],[6,22,42,54,48,26,15]],slim:[[5,17,27,36,32,20,13],[5,14,24,32,28,18,12]],silver:[[3,17,31,47,39,20,12],[5,16,30,42,36,19,11]],
+pike:[[3,7,17,29,30,24,13],[6,9,17,27,27,21,12]],som:[[9,20,27,30,24,15,7],[12,25,36,40,28,17,8]],cat:[[8,22,36,42,34,22,15],[10,22,34,40,32,20,14]],sturg:[[-5,4,20,30,23,12,8],[8,11,20,26,20,11,6]],beluga:[[4,17,30,40,31,15,9],[9,20,32,40,29,14,7]],eel:[[4,10,14,16,15,12,9],[5,10,14,16,15,12,8]],
+perch:[[3,17,38,52,38,18,11],[6,17,29,37,32,17,11]],zander:[[3,12,24,34,30,17,11],[5,13,21,29,26,16,11]],trout:[[5,17,28,38,33,20,16],[7,16,26,35,31,19,15]],tench:[[4,18,34,48,43,31,25],[6,17,31,42,38,28,23]],goby:[[8,28,36,34,24,15,11],[9,22,27,25,19,13,10]],bighead:[[4,24,41,52,42,22,13],[12,33,48,55,44,22,13]],saber:[[1,9,13,16,15,12,9],[4,17,33,43,34,19,10]],sun:[[3,24,56,74,60,26,15],[6,26,52,64,52,24,14]]};
+function fishSvg(f){const [U,Dn]=SH[f.sh],sy=f.sy||1,X=t=>40+270*t,id="f"+FISH.indexOf(f);
+  const wv=t=>f.wave?Math.sin(t*6.6+.4)*15*Math.min(1,t*2.2):0,LEN=f.t==="none"?1.2:1;
+  const val=(a,t)=>{if(t>1)return a[6]*Math.max(0,1-(t-1)/.2);let i=0;while(i<5&&t>KN[i+1])i++;const u=(t-KN[i])/(KN[i+1]-KN[i]),p=a[Math.max(0,i-1)],q=a[i],r=a[i+1],s=a[Math.min(6,i+2)];
+    const m1=i?(r-p)/(KN[i+1]-KN[i-1])*(KN[i+1]-KN[i]):(r-q)*1.35,m2=i<5?(s-q)/(KN[i+2]-KN[i])*(KN[i+1]-KN[i]):r-q;return(2*u**3-3*u*u+1)*q+(u**3-2*u*u+u)*m1+(3*u*u-2*u**3)*r+(u**3-u*u)*m2};
+  const T=t=>100+wv(t)-sy*val(U,t),B=t=>100+wv(t)+sy*val(Dn,t),n=v=>v.toFixed(1);
+  const pts=[];for(let i=0;i<=48;i++)pts.push([X(LEN*i/48),T(LEN*i/48)]);for(let i=48;i>=0;i--)pts.push([X(LEN*i/48),B(LEN*i/48)]);
+  const body="M"+pts.map(p=>n(p[0])+" "+n(p[1])).join("L")+"Z",ln=a=>"M"+a.map(p=>n(p[0])+" "+n(p[1])).join("L"),outline=ln(pts.slice(0,49))+ln([...pts.slice(49),pts[0]]),[bk,sd,bl]=f.c,[ft,fl]=f.f;let s="";
+  const dark=(d,w=2,o=.55)=>`<path d="${d}" fill="none" stroke="#1d1a14" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`;
+  const fin=(d,c)=>`<path d="${d}" fill="${c}" stroke="#0004" stroke-width="1.6" stroke-linejoin="round"/>`;
+  // перaје дуж леђа (g=-1) или стомака (g=1)
+  const edge=(a,e,h,k,g,c)=>{const E=g<0?T:B,xa=X(a),xe=X(e),w=xe-xa,y=(t,o)=>n(E(t)+g*o),mid=(a+e)/2;let d;
+    if(k==="tri")d=`M${n(xa)} ${y(a,-4)}Q${n(xa+w*.25)} ${y(a,h*.7)} ${n(xa+w*.55)} ${y(a,h)}Q${n(xe-w*.1)} ${y(e,h*.45)} ${n(xe+w*.35)} ${y(e,h*.22)}L${n(xe)} ${y(e,-4)}Z`;
+    else if(k==="long")d=`M${n(xa)} ${y(a,-4)}L${n(xa+w*.13)} ${y(a+(e-a)*.13,h)}Q${n(xa+w*.4)} ${y(mid,h*.55)} ${n(xe+8)} ${y(e,h*.55)}L${n(xe)} ${y(e,-4)}Z`;
+    else if(k==="round")d=`M${n(xa)} ${y(a,-4)}Q${n(xa+w*.08)} ${y(a,h*1.05)} ${n(xa+w*.5)} ${y(mid,h)}Q${n(xe+w*.12)} ${y(e,h*1.05)} ${n(xe+3)} ${y(e,-4)}Z`;
+    else if(k==="sail")d=`M${n(xa)} ${y(a,-4)}L${n(xa+w*.05)} ${y(a,h*.6)}Q${n(xa+w*.5)} ${y(mid,h*.75)} ${n(xe+14)} ${y(e,h)}Q${n(xe+16)} ${y(e,h*.4)} ${n(xe)} ${y(e,-4)}Z`;
+    else if(k==="eel"){d=`M${n(xa)} ${y(a,-3)}`;for(let i=1;i<=16;i++){const t=a+(e-a)*i/16;d+=`L${n(X(t))} ${y(t,h*Math.min(1,i/3))}`}d+=`L${n(X(1.2))} ${n(100+wv(1.2))}L${n(X(1.05))} ${y(1.05,-3)}`;for(let i=8;i>=0;i--){const t=a+(1.05-a)*i/8;d+=`L${n(X(t))} ${y(t,-3)}`}d+="Z"}
+    else{const N=k==="ruffe"?13:9;d=`M${n(xa)} ${y(a,-4)}`;for(let i=0;i<N;i++){const u=i/(N-1),t=a+(e-a)*u,hh=h*(k==="ruffe"?(u<.6?Math.sin(.5+u*3.6):.72):Math.sin(.55+u*2.35));d+=`L${n(X(t)+4)} ${y(t,Math.max(6,hh))}L${n(X(t+(e-a)/N*.7))} ${y(t,Math.max(3,hh*(k==="ruffe"&&u>.6?.95:.68)))}`}d+=`L${n(xe)} ${y(e,-4)}Z`}
+    let r=fin(d,c);const cid=id+"e"+n(a*100).replace(".","")+(g<0?"u":"d");
+    let ray="";for(let i=1;i<9;i++){const t=a+(e-a)*i/9;ray+=`M${n(X(t))} ${y(t,-2)}L${n(X(t)+w*.12)} ${y(t,h*1.1)}`}
+    let ex=`<path d="${ray}" stroke="#0003" stroke-width="1.3" fill="none"/>`;
+    if((f.finSpots||k==="sail")&&g<0)for(let i=0;i<Math.round(w/11);i++)for(let j=1;j<4;j++)ex+=`<circle cx="${n(xa+6+i*11+j*3)}" cy="${y(a+(e-a)*i*11/w,h*j*.25)}" r="2.4" fill="${k==="sail"?(j===2?"#d33f55":"#3b3350"):"#2b2a1c"}" opacity=".75"/>`;
+    if(f.dot&&g<0&&a<.4)ex+=`<circle cx="${n(xe-8)}" cy="${y(e,10)}" r="7.5" fill="#15150f" opacity=".85"/>`;
+    return r+`<clipPath id="${cid}"><path d="${d}"/></clipPath><g clip-path="url(#${cid})">${ex}</g>`};
+  // реп
+  const x=X(1)-3,ty=T(1)+2,by=B(1)-2,m=(ty+by)/2,tc=f.tc||(f.t==="darkfork"?"#3e4138":ft),tp={fork:`M${x} ${ty}Q${x+30} ${m-16} ${x+60} ${m-44}Q${x+54} ${m-14} ${x+36} ${m}Q${x+54} ${m+14} ${x+60} ${m+44}Q${x+30} ${m+16} ${x} ${by}Z`,bigfork:`M${x} ${ty}Q${x+30} ${m-18} ${x+72} ${m-54}Q${x+56} ${m-16} ${x+30} ${m}Q${x+56} ${m+16} ${x+72} ${m+54}Q${x+30} ${m+18} ${x} ${by}Z`,soft:`M${x} ${ty}Q${x+26} ${m-36} ${x+54} ${m-38}Q${x+56} ${m-14} ${x+44} ${m}Q${x+56} ${m+14} ${x+54} ${m+38}Q${x+26} ${m+36} ${x} ${by}Z`,square:`M${x} ${ty}Q${x+24} ${m-26} ${x+50} ${m-38}Q${x+55} ${m} ${x+50} ${m+38}Q${x+24} ${m+26} ${x} ${by}Z`,fan:`M${x} ${ty}Q${x+16} ${m-26} ${x+38} ${m-24}Q${x+56} ${m} ${x+38} ${m+24}Q${x+16} ${m+26} ${x} ${by}Z`,small:`M${x} ${ty}Q${x+14} ${m-20} ${x+32} ${m-17}Q${x+44} ${m} ${x+32} ${m+17}Q${x+14} ${m+20} ${x} ${by}Z`,shark:`M${x-6} ${ty}Q${x+34} ${m-14} ${x+78} ${m-52}Q${x+58} ${m-10} ${x+24} ${m+4}Q${x+34} ${m+16} ${x+32} ${m+30}Q${x+10} ${m+18} ${x-6} ${by}Z`};
+  tp.darkfork=tp.fork;
+  if(tp[f.t]){let r="";for(let i=-5;i<=5;i++)r+=`M${x+8} ${n(m+i*1.6)}L${x+62} ${n(m+i*9)}`;s+=fin(tp[f.t],tc)+`<clipPath id="${id}t"><path d="${tp[f.t]}"/></clipPath><path clip-path="url(#${id}t)" d="${r}" stroke="#0003" stroke-width="1.3" fill="none"/>`}
+  f.D.forEach(d=>s+=edge(d[0],d[1],d[2],d[3],-1,ft));
+  if(f.A)s+=edge(f.A[0],f.A[1],f.A[2],f.A[3]||(f.A[1]-f.A[0]>.17?"long":"tri"),1,fl);
+  const pv=f.pel===undefined?(f.sh==="perch"||f.sh==="zander"||f.sh==="sun"?.3:.44):f.pel;
+  if(pv)s+=fin(`M${n(X(pv))} ${n(B(pv)-5)}Q${n(X(pv)+8)} ${n(B(pv)+20)} ${n(X(pv)+28)} ${n(B(pv)+27)}Q${n(X(pv)+34)} ${n(B(pv)+8)} ${n(X(pv)+24)} ${n(B(pv+.08)-5)}Z`,fl);
+  if(f.ad){const t=f.sh==="cat"?.78:.8;s+=fin(`M${n(X(t))} ${n(T(t)+4)}Q${n(X(t)+6)} ${n(T(t)-13)} ${n(X(t)+20)} ${n(T(t)-14)}Q${n(X(t)+24)} ${n(T(t)-4)} ${n(X(t)+13)} ${n(T(t+.04)+4)}Z`,f.ad)}
+  // тело
+  s+=`<linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${bk}"/><stop offset=".42" stop-color="${sd}"/><stop offset=".72" stop-color="${sd}"/><stop offset="1" stop-color="${bl}"/></linearGradient><clipPath id="${id}b"><path d="${body}"/></clipPath><path d="${body}" fill="url(#${id}g)"/>`;
+  let g="";const R=(i,k)=>{const v=Math.sin(i*127.1+k*311.7+7)*43758.5;return v-Math.floor(v)},P=f.p;
+  if(P==="scales"||P==="bigscales"||P==="fine"){const z=P==="fine"?8:P==="bigscales"?19:14;let d="";for(let c=0,xx=X(f.gill||.21);xx<X(1);xx+=z*.8,c++)for(let yy=20+(c%2)*z/2;yy<180;yy+=z)d+=`M${n(xx)} ${n(yy)}q${n(z*.75)} ${n(z/2)} 0 ${z}`;
+    g+=`<path d="${d}" fill="none" stroke="${P==="bigscales"?"#2c2a17":bk}" stroke-width="${P==="bigscales"?2:1.5}" opacity="${P==="fine"?.25:P==="bigscales"?.5:.42}"/>`}
+  if(P==="mottle"||P==="marble"){for(let i=0;i<(P==="marble"?60:46);i++)g+=`<ellipse cx="${n(X(R(i,1)))}" cy="${n(58+R(i,2)*62)}" rx="${n(5+R(i,3)*11)}" ry="${n(3+R(i,4)*6)}" fill="${P==="marble"?(i%3?"#29230f":"#d9c98a"):(i%2?"#1b1f1b":"#8f957c")}" opacity="${P==="marble"?.5:.35}"/>`}
+  if(P==="bars")for(let i=0;i<9;i++)g+=`<path d="M${n(X(.22+i*.088))} 50q5 32 ${i%2?-3:4} ${56+R(i,1)*8}" stroke="#2f3a2a" stroke-width="${n(8+R(i,2)*5)}" fill="none" opacity=".5"/>`;
+  if(P==="perch")for(let i=0;i<6;i++)g+=`<path d="M${n(X(.24+i*.128)-8)} 40h17l-7 82z" fill="#1f2c12" opacity=".78"/>`;
+  if(P==="slant")for(let i=0;i<5;i++)g+=`<path d="M${n(X(.24+i*.16)+16)} 66l-22 58" stroke="#3a2812" stroke-width="15" opacity=".6"/>`;
+  if(P==="patches")for(let i=0;i<8;i++)g+=`<ellipse cx="${n(X(.2+i*.105))}" cy="${100-(i%2)*13}" rx="13" ry="9" fill="#3b2e18" opacity=".5"/>`;
+  if(P==="pike"){for(let i=0;i<13;i++)for(let j=0;j<4;j++)g+=`<ellipse cx="${n(X(.24+i*.062)+(j%2)*8)}" cy="${n(80+j*12+R(i,j)*4)}" rx="${n(6-j*.5)}" ry="3.4" fill="#edf0ae" opacity=".85"/>`}
+  if(P==="trout"){for(let i=0;i<34;i++){const t=.2+R(i,1)*.74,yy=100-sy*34+R(i,2)*50;g+=i%3?`<circle cx="${n(X(t))}" cy="${n(yy-6)}" r="3.6" fill="#241a0c" opacity=".85"/>`:`<circle cx="${n(X(t))}" cy="${n(yy+6)}" r="6.4" fill="#f7e3b0"/><circle cx="${n(X(t))}" cy="${n(yy+6)}" r="4" fill="#cf2a1c"/>`}}
+  if(P==="dots")for(let i=0;i<62;i++)g+=`<circle cx="${n(X(.05+R(i,1)*.93))}" cy="${n(66+R(i,2)*44)}" r="2.5" fill="#1f170f" opacity=".75"/>`;
+  if(P==="lines"){for(let j=0;j<8;j++)g+=`<path d="M${n(X(.2))} ${70+j*8}H${n(X(1))}" stroke="#5b5f4f" stroke-width="1.6" opacity=".4"/>`;for(let i=0;i<13;i++)g+=`<circle cx="${n(X(.2+R(i,1)*.3))}" cy="${n(74+R(i,2)*32)}" r="2.6" fill="#17150f"/>`}
+  if(P==="stripes")g+=`<path d="M40 97H320" stroke="#2c1c07" stroke-width="12" opacity=".85"/><path d="M60 110H320" stroke="#2c1c07" stroke-width="4" opacity=".8"/><path d="M60 84H320" stroke="#f0c878" stroke-width="4" opacity=".6"/>`;
+  if(P==="row")for(let i=0;i<9;i++)g+=`<ellipse cx="${n(X(.24+i*.088))}" cy="95" rx="8" ry="6" fill="#33405a" opacity=".65"/>`;
+  if(P==="wave")g+=dark(`M${n(X(.2))} 98q20 34 50 26t50 6t50-10t60-18`,1.8,.45);
+  if(P==="sun"){for(let i=0;i<90;i++)g+=`<circle cx="${n(X(.16+R(i,1)*.84))}" cy="${n(34+R(i,2)*122)}" r="${n(2.5+R(i,3)*2.5)}" fill="${["#f0862a","#2f86b5","#e9b43c"][i%3]}" opacity=".8"/>`;for(let j=0;j<4;j++)g+=`<path d="M46 ${100+j*9}q28 -10 58 ${4+j*5}" stroke="#1fa3c4" stroke-width="3.2" fill="none"/>`}
+  if(!P||P==="scales"||P==="fine"||P==="bigscales")g+=dark(`M${n(X(.22))} ${n((T(.22)+B(.22))/2-3)}Q${n(X(.5))} ${n((T(.5)+B(.5))/2+11)} ${n(X(1))} ${m}`,1.6,.35);
+  // глава: сенка и шкржни поклопац
+  const gt=f.gill||(f.sh==="pike"?.25:.2);if(!f.wave)g+=`<path d="M0 0H${n(X(gt)-4)}Q${n(X(gt)+16)} 100 ${n(X(gt)-6)} 200H0Z" fill="${sd}" opacity=".45"/>`+dark(`M${n(X(gt)-4)} ${n(T(gt)+12)}Q${n(X(gt)+14)} 100 ${n(X(gt)-8)} ${n(B(gt)-5)}`,2.4,.5);
+  s+=`<g clip-path="url(#${id}b)">${g}<path d="M40 ${n(T(.4)+9)}Q170 ${n(T(.4)-2)} 300 ${n(T(.9)+4)}" stroke="#fff" stroke-width="5" fill="none" opacity=".16"/></g><path d="${outline}" fill="none" stroke="#1d1a14" stroke-width="2.2" stroke-linejoin="round" opacity=".75"/>`;
+  if(P==="scutes"){let d="";for(let i=0;i<11;i++){const t=.23+i*.055;d+=`M${n(X(t))} ${n(T(t)+4)}l7 -9l8 10z`}s+=`<path d="${d}" fill="${sd}" stroke="#1d1a14" stroke-width="1.4"/>`;d="";for(let i=0;i<19;i++){const t=.23+i*.04;d+=`M${n(X(t))} ${n((T(t)+B(t))/2)}l5 -5l5 5l-5 5z`}s+=`<path d="${d}" fill="#f0e6d0" stroke="#4a3c2c" stroke-width="1"/>`}
+  // грудно пераје
+  const pt=gt+.025,py=(T(pt)+B(pt)*2.2)/3.2,k=f.pec||1;s+=fin(`M${n(X(pt))} ${n(py)}Q${n(X(pt)+18*k)} ${n(py-3-(k>1?7:0))} ${n(X(pt)+32*k)} ${n(py+13*(k>2?1.6:1))}Q${n(X(pt)+14*k)} ${n(py+17*(k>1.4&&f.sh!=="saber"?1.6:1))} ${n(X(pt))} ${n(py+8)}Z`,fl);
+  if(f.ear)s+=`<circle cx="${n(X(gt)+8)}" cy="90" r="9" fill="#15150f"/><path d="M${n(X(gt)+14)} 82q8 8 0 16" stroke="#e0301e" stroke-width="5" fill="none"/>`;
+  // уста и њушка
+  const y0=100+(B(0)-T(0))/2-sy*val(U,0);
+  if(f.nose){const c=f.nose>1?bk:sd;s+=`<path d="M52 ${n(T(.05)+1)}Q${38-f.nose*5} 86 ${36-f.nose*4} 97Q39 104 58 103L62 88Z" fill="${c}"/>`+dark(`M50 ${n(T(.05)+1)}Q${38-f.nose*5} 86 ${36-f.nose*4} 97Q39 104 50 104`,2.2,.75)}
+  const M={term:`M40 102q8 4 15 4`,small:`M40 103q5 2 9 3`,low:`M41 105q8 3 13 8`,wideterm:`M39 101q14 6 25 5`,inf:`M47 ${n(B(.03)-1)}q8 -5 16 0`,sup:`M41 98q5 8 13 14`,wide:`M33 104q20 9 42 7`,big:`M39 101q18 8 33 11`,up2:`M40 96q15 14 35 17`,duck:`M39 101q24 4 48 7`,sturg:`M60 ${n(B(.09)-1)}q7 5 14 1`}[f.m];
+  s+=dark(M,3,.85);if(f.teeth)s+=`<path d="M46 104l2 7l3 -6zM56 107l2 6l3 -5z" fill="#fff" stroke="#333" stroke-width=".7"/>`;
+  const wh=(d,w)=>`<path d="${d}" fill="none" stroke="#1d1a14" stroke-width="${w+1.4}" stroke-linecap="round" opacity=".7"/><path d="${d}" fill="none" stroke="${sd}" stroke-width="${w}" stroke-linecap="round"/>`,by1=n(B(.04)-2);
+  s+={carp:()=>wh(`M50 108q-4 9 -12 11`,3)+wh(`M45 104q-8 3 -13 1`,2.4),mrena:()=>wh(`M44 ${by1}q-10 8 -16 21`,3)+wh(`M58 ${n(B(.07)-2)}q-3 14 -10 24`,3),som:()=>wh(`M48 97q-34 -22 -44 8q-2 26 24 48`,4)+wh(`M56 97q30 -44 62 -50`,3.4)+wh(`M54 ${n(B(.06)-3)}q-4 18 -16 25`,2.4)+wh(`M66 ${n(B(.1)-3)}q2 17 -7 27`,2.4),cat:()=>wh(`M50 102q-26 -4 -34 26`,3.6)+wh(`M56 ${n(B(.06)-3)}q-4 16 -13 22`,2.8)+wh(`M66 ${n(B(.1)-3)}q1 16 -7 24`,2.8)+wh(`M50 86q-4 -18 -16 -22`,2.8),chin:()=>wh(`M56 ${n(B(.05)-1)}q-1 12 -9 19`,3.2),one:()=>wh(`M54 ${n(B(.05)-4)}q0 7 -6 11`,2.6),sturg:()=>[0,6,12,18].map(i=>wh(`M${44+i} ${n(B(.02+i*.0035)-1)}q-1 8 -5 14`,1.8)).join(""),loach:()=>[0,1,2,3,4].map(i=>wh(`M${41+i*4} ${n(98+i*4)}q${-14+i*2} ${-6+i*4} ${-19+i*4} ${2+i*4}`,2)).join("")}[f.b]?.()||"";
+  const r=f.eye||6.5,et=f.sh==="pike"?.15:f.sh==="sturg"?.13:f.sh==="som"?.09:.1,ey=f.eyeLow?107:f.eyeTop?T(et)+r+3:T(et)+(B(et)-T(et))*.34;
+  s+=`<circle cx="${n(X(et))}" cy="${n(ey)}" r="${r}" fill="${f.eyeC||"#e9d9a0"}" stroke="#1d1a14" stroke-width="1.6"/><circle cx="${n(X(et))}" cy="${n(ey)}" r="${n(r*.55)}" fill="#0d0d0b"/><circle cx="${n(X(et)-r*.25)}" cy="${n(ey-r*.3)}" r="${n(r*.2)}" fill="#fff"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -32 440 220" width="880" height="440">${s}</svg>`}
+FISH.forEach(f=>{f.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(fishSvg(f));f.img=new Image();f.img.src=f.src});
+
+/* ---------- ПОМОЋНО И ЧУВАЊЕ ---------- */
+const $=s=>document.querySelector(s),app=$("#app"),rnd=n=>Math.floor(Math.random()*n);
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const KEY="pecanje",blank=(name,face,color)=>({name,face,color,fish:{},errs:{}});
+let S={quiet:false,level:0,players:[blank("Играч 1","🦖","#2f7fd6"),blank("Играч 2","🚀","#c9560a")]};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.players)S=o;else for(const k of["laki-blok","petarde","vozic-slova"]){const r=JSON.parse(localStorage.getItem(k));if(r&&r.players){r.players.forEach((p,i)=>{if(S.players[i])S.players[i].name=p.name});break}}}catch(e){}
+// имена важе за све игрице и чувају се само на овом уређају
+try{(JSON.parse(localStorage.getItem("igraci"))||[]).forEach((n,i)=>{if(n&&S.players[i])S.players[i].name=n})}catch(e){}
+const saveNames=()=>{try{localStorage.setItem("igraci",JSON.stringify(S.players.map(p=>p.name)))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- ЗВУК ---------- */
+let ac;
+function actx(){ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac}
+function tone(f,t=0,d=.18,type="triangle",v=.15,to){if(S.quiet)return;try{const c=actx(),o=c.createOscillator(),g=c.createGain(),n=c.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(c.destination);o.start(n);o.stop(n+d)}catch(e){}}
+const sfx={tap(){tone(520,0,.07)},ok(){tone(660);tone(880,.1,.25)},no(){tone(210,0,.2,"sine")},cast(){tone(900,0,.3,"sine",.06,300)},plop(){tone(500,0,.14,"sine",.2,130)},bite(){[0,.12,.24].forEach(t=>tone(740,t,.08,"square",.06))},reel(){for(let i=0;i<9;i++)tone(260,i*.09,.03,"square",.04)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.3))}};
+let voice=null,player=null;
+function pickVoice(){const v=window.speechSynthesis?speechSynthesis.getVoices():[],f=r=>v.find(x=>r.test(x.lang)&&/natural/i.test(x.name))||v.find(x=>r.test(x.lang));voice=f(/^sr/i)||f(/^(hr|bs)/i)||null}
+if(window.speechSynthesis){pickVoice();speechSynthesis.addEventListener("voiceschanged",pickVoice)}
+const LAT={љ:"lj",њ:"nj",џ:"dž",ђ:"đ",ж:"ž",ћ:"ć",ч:"č",ш:"š",а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",з:"z",и:"i",ј:"j",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"c"};
+function hush(){if(window.speechSynthesis)speechSynthesis.cancel();if(player){player.pause();player=null}}
+function say(t){hush();if(!voice||S.quiet)return;t=t.toLowerCase();if(!/^sr/i.test(voice.lang))t=[...t].map(c=>LAT[c]||c).join("");const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.85;speechSynthesis.speak(u)}
+// гласови слова снимљени у игрици „Возић слова” важе и овде
+const recs={};try{const q=indexedDB.open("vozic-slova",1);q.onupgradeneeded=()=>q.result.createObjectStore("r");q.onsuccess=()=>{const c=q.result.transaction("r").objectStore("r").openCursor();c.onsuccess=()=>{const k=c.result;if(k){recs[k.key]=k.value;k.continue()}}}}catch(e){}
+function sayLetter(L){const l=L.toLowerCase();if(recs[l]&&!S.quiet){hush();player=new Audio(recs[l]);player.play().catch(()=>{})}else say(l)}
+
+/* ---------- ЕКРАНИ ---------- */
+let who=[0],turnNo=0,G=null;
+const BACK='<button class="round" id="back" aria-label="Назад">⬅️</button>';
+function screen(h,game){G=null;hush();app.className=game?"game":"";app.innerHTML=h;scrollTo(0,0)}
+const on=(s,f)=>app.querySelectorAll(s).forEach(e=>e.onclick=()=>f(e));
+const cur=()=>S.players[who[turnNo%who.length]],owned=p=>FISH.filter(f=>p.fish[f.n]).length;
+const badge=p=>`<div class="who" style="--me:${p.color}"><b>${p.face}</b>${esc(p.name)}</div>`,byName=n=>FISH.find(f=>f.n===n);
+function home(){
+  screen(`<div class="bar"><a class="round" href="../index.html" aria-label="Све игрице" style="display:grid;place-items:center;text-decoration:none">🏠</a><div class="grow"></div><button class="round" id="par" aria-label="За родитеље">⚙️</button></div><div class="center"><img src="${byName("ШАРАН").src}" alt="" style="width:min(80%,400px)"><h1>Пецај са нама</h1><div class="row">${S.players.map((p,i)=>`<button class="player" data-i="${i}" style="background:${p.color}"><b>${p.face}</b>${esc(p.name)}</button>`).join("")}<button class="player" id="duo" style="background:#7a4fc0"><b>🤝</b>Заједно</button></div></div>`);
+  on("[data-i]",e=>{who=[+e.dataset.i];turnNo=0;sfx.tap();menu()});$("#duo").onclick=()=>{who=[0,1];turnNo=0;sfx.tap();menu()};$("#par").onclick=gate}
+function menu(){
+  screen(`<div class="bar">${BACK}</div><div class="center"><div class="row">${LEVELS.map((l,i)=>`<button class="lev ${S.level===i?"on":""}" data-l="${i}" aria-pressed="${S.level===i}">${l[0]} ${l[1]}</button>`).join("")}</div><div class="row">${Object.entries(PLACE).map(([k,p])=>`<button class="place" data-w="${k}"><img alt="" src="${byName({Д:"СОМ",Р:"ПАСТРМКА",Б:"ЛИЊАК"}[k]).src}" style="background:linear-gradient(${p[2][1]},${p[2][2]})">${p[0]}<small>${p[1]}</small></button>`).join("")}</div><div class="row">${who.map(i=>`<button class="album-b" data-p="${i}">${S.players[i].face} Моје рибе: ${owned(S.players[i])} / ${FISH.length}</button>`).join("")}</div></div>`);
+  $("#back").onclick=home;on("[data-l]",e=>{S.level=+e.dataset.l;save();sfx.tap();menu()});on("[data-w]",e=>{sfx.tap();fishing(e.dataset.w)});on("[data-p]",e=>{sfx.tap();album(S.players[+e.dataset.p])})}
+function album(p){
+  screen(`<div class="bar">${BACK}${badge(p)}</div><div class="album">${FISH.map((f,i)=>{const c=p.fish[f.n];return c?`<button class="fish" data-f="${i}"><img src="${f.src}" alt="">${f.n}<small>рекорд ${c.max} cm</small></button>`:`<div class="fish no-c"><img src="${f.src}" alt="">?</div>`}).join("")}</div>`);
+  $("#back").onclick=menu;on("[data-f]",e=>say(FISH[+e.dataset.f].n))}
+
+/* ---------- ПЕЦАЊЕ ---------- */
+const VW=1000;
+function fishing(w){
+  screen(`<div class="bar">${BACK}${badge(cur())}<div class="grow" id="msg" role="status">ДОДИРНИ ВОДУ</div></div><canvas id="cv" aria-label="Река са рибама. Додирни воду да забациш удицу."></canvas>`,true);
+  $("#back").onclick=menu;say("Додирни воду и забаци удицу.");
+  const g=G={w,H:600,t:0,fish:[],hook:null,state:"idle",drops:[],bub:Array.from({length:16},()=>[Math.random(),Math.random(),2+Math.random()*4])};size(g);
+  g.hook={x:tip(g).x,y:g.sf-20,tx:0,ty:0};for(let i=0;i<7;i++)spawn(g,true);
+  $("#cv").onpointerdown=e=>{const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*VW,y=(e.clientY-r.top)/r.height*g.H;if(g.state==="reel"||g.state==="done")return;g.hook.tx=x;g.hook.ty=Math.max(g.sf+25,Math.min(g.H-45,y));g.state="cast";sfx.cast();$("#msg").textContent="ЧЕКАЈ РИБУ…"};
+  let last=performance.now();const loop=n=>{if(G!==g)return;const dt=Math.min((n-last)/1000,.05);last=n;update(g,dt);if(G!==g)return;draw(g);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+function size(g){const c=$("#cv");if(!c)return;const w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}g.s=c.width/VW;g.H=c.height/g.s;g.sf=Math.max(150,Math.min(g.H*.3,260))}
+const tip=g=>({x:655,y:g.sf-118+Math.sin(g.t*1.6)*3});
+function spawn(g,any){const p=cur(),here=FISH.filter(f=>f.w.includes(g.w)&&!g.fish.some(q=>q.f===f)&&f!==g.lastF);
+  const fresh=here.filter(f=>!p.fish[f.n]),pool=fresh.length&&Math.random()<.65?fresh:here,f=pool[rnd(pool.length)];
+  const cm=Math.round(f.cm[0]+(f.cm[1]-f.cm[0])*Math.random()**1.5),wd=(100+150*Math.sqrt(cm/300))*(g.H>1100?1.8:1),top=g.sf+45,h=g.H-60-top;
+  const dir=rnd(2)?1:-1;g.fish.push({f,cm,wd,dir,x:any?rnd(VW):dir>0?-wd:VW+wd,y:top+h*(f.z/3+Math.random()/3),v:45+rnd(60),ph:Math.random()*6})}
+function update(g,dt){g.t+=dt;const h=g.hook;
+  g.drops=g.drops.filter(d=>{d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=700*dt;return d.y<g.sf+4});
+  for(const q of g.fish)if(q!==g.got){q.x+=q.dir*q.v*dt;
+    // риба која прође близу удице радознало скрене ка њој
+    if(g.state==="wait"){const hx=q.x+q.dir*q.wd*.4,dx=h.x-hx,dy=h.y-q.y;if(dx*q.dir>0&&Math.abs(dx)<420&&Math.abs(dy)<210)q.y+=Math.sign(dy)*Math.min(Math.abs(dy),75*dt);
+      if(Math.hypot(dx,dy)<44){g.got=q;g.state="bite";g.bt=0;sfx.bite();$("#msg").textContent="ГРИЗЕ!"}}}
+  g.fish=g.fish.filter(q=>q===g.got||(q.dir>0?q.x<VW+q.wd:q.x>-q.wd));while(g.fish.length<7)spawn(g);
+  if(g.state==="cast"){const dx=h.tx-h.x,dy=h.ty-h.y,d=Math.hypot(dx,dy),s=620*dt,was=h.y<g.sf;if(d<=s){h.x=h.tx;h.y=h.ty;g.state="wait"}else{h.x+=dx/d*s;h.y+=dy/d*s}if(was&&h.y>=g.sf){sfx.plop();splash(g,h.x)}}
+  if(g.state==="bite"){g.bt+=dt;h.x+=Math.sin(g.t*50)*2;if(g.bt>.7){g.state="reel";sfx.reel()}}
+  if(g.state==="reel"){const T=tip(g),ty=T.y+45,dx=T.x-h.x,dy=ty-h.y,d=Math.hypot(dx,dy),s=430*dt,was=h.y>g.sf;if(d<=s){g.state="done";const q=g.got;g.lastF=q.f;setTimeout(()=>G===g&&spell(q,g.w),450)}else{h.x+=dx/d*s;h.y+=dy/d*s}if(was&&h.y<=g.sf){sfx.plop();splash(g,h.x)}}}
+function splash(g,x){for(let i=0;i<16;i++)g.drops.push({x,y:g.sf,vx:-110+rnd(220),vy:-120-rnd(180)})}
+function draw(g){const c=$("#cv");if(!c)return;size(g);const x=c.getContext("2d"),H=g.H,sf=g.sf,[sky,w1,w2,bed]=PLACE[g.w][2],t=g.t;x.setTransform(g.s,0,0,g.s,0,0);
+  const R=(a,b,w,h,f)=>{x.fillStyle=f;x.fillRect(a,b,w,h)};R(0,0,VW,sf,sky);
+  // обала
+  const hill=(a,k,f)=>{x.fillStyle=f;x.beginPath();x.moveTo(0,sf);for(let i=0;i<=VW;i+=20)x.lineTo(i,sf-a-a*.6*Math.sin(i*k+a)-(g.w==="Р"?a*.5*Math.sin(i*k*2.7):0));x.lineTo(VW,sf);x.fill()};
+  if(g.w==="Р"){hill(66,.009,"#86a7a4");hill(34,.013,"#4d7a5a")}else{hill(24,.006,"#93b98a");hill(13,.02,"#62924f")}
+  let gr=x.createLinearGradient(0,sf,0,H);gr.addColorStop(0,w1);gr.addColorStop(1,w2);R(0,sf,VW,H-sf,gr);
+  // зраци светла и дно
+  x.globalAlpha=.08;x.fillStyle="#fff";for(let i=0;i<6;i++){const a=i*190+30*Math.sin(t*.3+i);x.beginPath();x.moveTo(a,sf);x.lineTo(a+55,sf);x.lineTo(a-60,H);x.lineTo(a-170,H);x.fill()}x.globalAlpha=1;
+  x.fillStyle=bed;x.beginPath();x.moveTo(0,H);for(let i=0;i<=VW;i+=20)x.lineTo(i,H-26-9*Math.sin(i*.02)-5*Math.sin(i*.07));x.lineTo(VW,H);x.fill();
+  if(g.w==="Р")for(let i=0;i<17;i++){x.fillStyle=["#a4aaa7","#747b79","#8b8577"][i%3];x.beginPath();x.ellipse(i*62+8,H-20,30+i*7%16,15+i*5%12,0,0,7);x.fill()}
+  else{x.lineWidth=7;x.lineCap="round";for(let i=0;i<(g.w==="Б"?17:9);i++){const a=(g.w==="Б"?60:115)*i+18,hh=60+i*37%70;x.strokeStyle=i%2?"#5b8a3a":"#3f6f35";x.beginPath();x.moveTo(a,H-20);x.quadraticCurveTo(a+18*Math.sin(t+i),H-20-hh*.6,a+26*Math.sin(t*.8+i),H-20-hh);x.stroke()}}
+  if(g.w!=="Р")for(let i=0;i<9;i++){const a=i<5?i*16+8:VW-(i-4)*17;R(a,sf-62-i*13%26,4,70,"#6b8a3a");R(a-3,sf-74-i*13%26,10,26,"#6d4423")}
+  if(g.w==="Б")for(let i=0;i<4;i++){x.fillStyle="#5f9a45";x.beginPath();x.ellipse(120+i*75+(i>1?560:0),sf+3,36,8,0,0,7);x.fill()}
+  g.bub.forEach(b=>{b[1]-=.0009*b[2]/3;if(b[1]<0)b[1]=1;x.strokeStyle="#ffffff70";x.lineWidth=1.5;x.beginPath();x.arc(b[0]*VW,sf+b[1]*(H-sf),b[2],0,7);x.stroke()});
+  const fish=(q,al)=>{x.save();x.globalAlpha=al;const hw=q.wd;
+    if(q===g.got&&g.state!=="bite"){x.translate(g.hook.x,g.hook.y);x.rotate(Math.PI/2+Math.sin(t*16)*.1);x.drawImage(q.f.img,-hw*.1,-hw*.25,hw,hw/2)}
+    else{x.translate(q.x,q.y+Math.sin(t*2+q.ph)*3);x.rotate(Math.sin(t*5+q.ph)*.025);x.scale(-q.dir,1);x.drawImage(q.f.img,-hw/2,-hw*.25,hw,hw/2)}x.restore()};
+  g.fish.forEach(q=>q!==g.got&&fish(q,.88));
+  // вода преко дубљих риба
+  x.globalAlpha=.16;R(0,sf,VW,H-sf,gr);x.globalAlpha=1;
+  boat(g,x,R);const T=tip(g),h=g.hook;
+  x.strokeStyle="#fff";x.lineWidth=1.8;x.beginPath();x.moveTo(T.x,T.y);x.quadraticCurveTo((T.x+h.x)/2,(T.y+h.y)/2+(g.state==="wait"?16:0),h.x,h.y);x.stroke();
+  if(g.got)fish(g.got,1);
+  x.strokeStyle="#e8eef0";x.lineWidth=4;x.beginPath();x.moveTo(h.x,h.y-10);x.lineTo(h.x,h.y+7);x.arc(h.x-7,h.y+7,7,0,Math.PI);x.stroke();if(!g.got){x.fillStyle="#e07a8a";x.beginPath();x.arc(h.x-10,h.y+4,6,0,7);x.fill()}
+  // површина
+  x.strokeStyle="#ffffffa0";x.lineWidth=4;x.beginPath();for(let i=0;i<=VW;i+=12)x.lineTo(i,sf+3*Math.sin(i*.03+t*2));x.stroke();
+  x.fillStyle="#fff";g.drops.forEach(d=>{x.beginPath();x.arc(d.x,d.y,4,0,7);x.fill()})}
+function boat(g,x,R){const y=g.sf+Math.sin(g.t*1.6)*3,T=tip(g),act=who[turnNo%who.length],kid=(X,p,rod)=>{R(X-15,y-60,30,40,p.color);R(X-17,y-94,34,33,"#f2c094");R(X-24,y-98,48,8,"#b98d3e");R(X-14,y-110,28,14,"#d3a650");R(X+3,y-82,5,7,"#16323a");R(X+11,y-82,5,7,"#16323a");R(X+3,y-70,11,3,"#a8452f");
+    x.strokeStyle="#f2c094";x.lineWidth=9;x.lineCap="round";x.beginPath();x.moveTo(X+8,y-50);x.lineTo(X+34,y-44);x.stroke();
+    if(rod){x.strokeStyle="#5b3a1c";x.lineWidth=5;x.beginPath();x.moveTo(X+22,y-36);x.quadraticCurveTo(X+80,y-90,T.x,T.y);x.stroke()}};
+  const other=who.length>1?1-act:null;if(other!==null)kid(425,S.players[other]);kid(520,S.players[act],true);
+  x.fillStyle="#8a4f28";x.beginPath();x.moveTo(370,y-34);x.lineTo(620,y-34);x.quadraticCurveTo(600,y+16,560,y+16);x.lineTo(420,y+16);x.quadraticCurveTo(385,y+12,370,y-34);x.fill();R(368,y-38,254,9,"#c07a42")}
+
+/* ---------- ПИСАЊЕ НАЗИВА ---------- */
+function spell(q,w){const p=cur(),name=q.f.n,L=[...name],lev=S.level;let miss=0;
+  const open=lev===0?new Set(shuf(L.map((_,i)=>i)).slice(0,Math.max(2,Math.ceil(L.length*.45)))):new Set(L.map((_,i)=>i));
+  screen(`<div class="bar">${BACK}${badge(p)}<div class="grow"></div><button class="round" id="hint" aria-label="Помоћ: једно слово">💡</button><button class="round" id="ear" aria-label="Чуј назив">🔊</button></div><div class="spell"><div class="photo"><img src="${q.f.src}" alt="Упецана риба"></div><div class="slots">${L.map((c,i)=>`<div class="slot ${open.has(i)?"":"f"}">${open.has(i)?"":c}</div>`).join("")}</div><div class="facts">КОЈА ЈЕ ОВО РИБА?</div><div class="tiles ${lev===2?"abc":""}"></div></div>`);
+  say("Која је ово риба?");$("#back").onclick=()=>fishing(w);$("#ear").onclick=()=>say(name);
+  const todo=[...open].sort((a,b)=>a-b),slots=app.querySelectorAll(".slot"),box=$(".tiles");
+  const mark=()=>{slots.forEach((s,i)=>s.classList.toggle("next",i===todo[0]))};mark();
+  const need=todo.map(i=>L[i]),set=lev===2?[...ABC]:lev===1?shuf(L):shuf([...need,...shuf([...ABC].filter(c=>!L.includes(c))).slice(0,2)]);
+  const put=b=>{const i=todo.shift();slots[i].textContent=L[i];slots[i].classList.add("f","pop");if(lev<2&&b)b.style.visibility="hidden";mark();if(todo.length)return sfx.tap(),sayLetter(L[i]);finish()};
+  set.forEach(c=>{const b=document.createElement("button");b.className="tile";b.textContent=c;b.onclick=()=>{if(!todo.length)return;const c0=L[todo[0]];if(c===c0){if(p.errs[c])p.errs[c]--;put(b)}else{miss++;p.errs[c0]=(p.errs[c0]||0)+1;save();sfx.no();b.classList.remove("no");void b.offsetWidth;b.classList.add("no")}};box.append(b)});
+  $("#hint").onclick=()=>{if(!todo.length)return;miss++;const c=L[todo[0]];put([...box.children].find(b=>b.textContent===c&&b.style.visibility!=="hidden"))};
+  function finish(){sfx.win();setTimeout(()=>document.contains(box)&&say(name),250);let rec=false;
+    who.forEach(i=>{const a=S.players[i].fish,o=a[name]||{k:0,max:0};if(q.cm>o.max&&o.k)rec=true;a[name]={k:o.k+1,max:Math.max(o.max,q.cm)}});save();
+    const first=p.fish[name].k===1;$(".facts").innerHTML=`${name}, ${q.cm} cm ${first?"<b>НОВА РИБА!</b>":rec?"<b>НОВИ РЕКОРД!</b>":""}${miss?"":" ⭐"}`;
+    box.className="tiles";box.innerHTML='<button class="go" aria-label="Пецај даље">➜</button>';box.firstChild.onclick=()=>{turnNo++;fishing(w)}}}
+
+/* ---------- ЗА РОДИТЕЉЕ ---------- */
+function gate(){const a=6+rnd(4),b=6+rnd(4);screen(`<div class="bar">${BACK}</div><div class="center"><form class="panel"><h2>За родитеље</h2><label>Колико је ${a} × ${b}? <input type="number" id="ans" autocomplete="off"></label><button class="btn">Уђи</button></form></div>`);
+  $("#back").onclick=home;$("#ans").focus();$("form").onsubmit=e=>{e.preventDefault();+$("#ans").value===a*b?parents():($("#ans").value="")}}
+function parents(){const hard=p=>Object.entries(p.errs).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]).join(", ")||"за сада ниједно";
+  screen(`<div class="bar">${BACK}</div><div class="panel"><h2>Деца</h2>${S.players.map((p,i)=>`<label>${p.face} <input type="text" maxlength="12" data-n="${i}" value="${esc(p.name)}"> Врста риба: ${owned(p)}. Слова за вежбу: <b>${hard(p)}</b></label>`).join("")}
+  <h2>Нивои</h2><p>Допуни: део слова је већ уписан. Сложи: дата су сва слова назива, али испретурана. Напиши: дете бира из целе азбуке.</p>
+  <h2>Звук</h2><label><input type="checkbox" id="qt" ${S.quiet?"checked":""}> Без звука</label><p>${voice?"Глас рачунара: "+esc(voice.name):"Овај прегледач нема српски глас. Обично га има Microsoft Edge (уз интернет)."}</p>
+  <h2>Све рибе у игрици</h2><p>${FISH.map(f=>f.n).join(", ")}</p>
+  <h2>Почни испочетка</h2>${S.players.map((p,i)=>`<button class="btn" data-z="${i}">Обриши рибе: ${esc(p.name)}</button>`).join("")}</div>`);
+  $("#back").onclick=home;app.querySelectorAll("[data-n]").forEach(e=>e.oninput=()=>{S.players[+e.dataset.n].name=e.value.trim()||"Играч "+(+e.dataset.n+1);save();saveNames()});
+  $("#qt").onchange=e=>{S.quiet=e.target.checked;save()};
+  on("[data-z]",e=>{const p=S.players[+e.dataset.z];if(confirm(`Обрисати све рибе (${p.name})?`)){p.fish={};p.errs={};save();parents()}})}
+home();
+</script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="sr-Cyrl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Шутни лаки блок</title>
+<style>
+:root{--ink:#23304d;--card:#fffaf0;--gold:#ffc21f;--gold2:#d98e00;--grass:#63b545;--me:#2f7fd6}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;color:var(--ink);background:linear-gradient(#8fd6f5,#d8f2fb 75%) fixed;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:5px solid var(--ink);outline-offset:2px}
+button:active{transform:translateY(3px)}
+#app{min-height:100%;display:flex;flex-direction:column;max-width:1200px;margin:auto;padding:12px 14px 16px}
+#app.game{height:100%;min-height:480px}
+.bar{display:flex;align-items:center;gap:10px;min-height:62px}
+.grow{flex:1}
+.round{width:58px;height:58px;flex:none;border-radius:14px;background:var(--card);font-size:28px;box-shadow:0 5px 0 #23304d40}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center}
+h1{font-size:clamp(36px,8vw,76px);font-weight:900;line-height:1.05}
+.lucky{width:120px;height:120px;border-radius:14px;background:var(--gold);border:10px solid var(--gold2);color:#fff;font-size:80px;font-weight:900;line-height:94px;text-shadow:0 5px 0 var(--gold2);animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-14px) rotate(5deg)}}
+.row{display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
+.player{width:200px;padding:18px 10px;border-radius:18px;color:#fff;font-weight:800;font-size:27px;box-shadow:0 7px 0 #23304d50}
+.player b{display:block;font-size:72px;line-height:1.2}
+.lev{width:190px;padding:18px 10px;border-radius:18px;background:var(--card);font-weight:800;font-size:22px;box-shadow:0 7px 0 #23304d40}
+.lev b{display:block;font-size:46px;line-height:1.4}
+.who{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:800;background:var(--me);color:#fff;border-radius:14px;padding:6px 14px 6px 10px}
+.who b{font-size:28px;line-height:1}
+.album-b{background:var(--gold);border-radius:14px;padding:12px 26px;font-size:23px;font-weight:800;box-shadow:0 6px 0 var(--gold2)}
+/* игра */
+#msg{min-height:58px;display:flex;align-items:center;justify-content:center;font-size:clamp(23px,4.4vw,40px);font-weight:900;text-align:center;line-height:1.1}
+#msg.low{color:#0b5fa8}#msg.high{color:#b3261e}
+#cv{flex:1;min-height:0;width:100%;border-radius:18px;display:block}
+.nums{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;margin-top:12px}
+.num{position:relative;height:clamp(58px,9vw,88px);padding:0;border-radius:14px;background:var(--gold);font-size:clamp(30px,5vw,50px);font-weight:900;box-shadow:0 6px 0 var(--gold2)}
+.num.used{background:#c9d1dc;box-shadow:0 6px 0 #98a3b3}
+.num.out{opacity:.3}
+.num.now{background:#fff}
+.nums.wait .num{pointer-events:none}
+/* љубимци */
+.win{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#23304d99;padding:16px;z-index:3}
+.petcard{background:var(--card);border-radius:24px;border:10px solid var(--c);padding:18px 38px 24px;text-align:center;animation:pop .45s}
+.petcard .e{font-size:clamp(110px,26vh,190px);line-height:1.15}
+.petcard .n{font-size:clamp(36px,8vw,64px);font-weight:900;letter-spacing:.05em}
+.petcard .r{font-size:20px;font-weight:800;color:#fff;background:var(--c);display:inline-block;border-radius:10px;padding:3px 16px;margin:6px 0 18px}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.08)}}
+.go{display:block;margin:auto;background:#3f9b35;color:#fff;border-radius:18px;width:120px;height:76px;font-size:42px;box-shadow:0 7px 0 #2a6e24}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;margin-top:14px}
+.pet{background:var(--card);border-radius:14px;border:5px solid var(--c);text-align:center;padding:6px 2px;font-weight:800;font-size:15px}
+.pet b{display:block;font-size:52px;line-height:1.3}
+.pet.no{border-color:#0002;background:#ffffff70;color:#23304d99}
+.panel{background:var(--card);border-radius:18px;padding:24px;margin-top:12px;font-size:18px;line-height:1.5;text-align:left}
+.panel h2{font-size:22px;margin:22px 0 8px}.panel h2:first-child{margin-top:0}.panel p{max-width:70ch}
+.panel label{display:block;margin:8px 0}
+.panel input[type=text],.panel input[type=number]{font:inherit;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;width:170px;background:#fff}
+.panel input[type=checkbox]{width:22px;height:22px;vertical-align:-4px}
+.btn{background:var(--ink);color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;margin:6px 8px 0 0}
+@media(max-width:620px){.nums{grid-template-columns:repeat(5,1fr)}.num{height:58px}.player{width:148px;font-size:22px}.player b{font-size:56px}.lev{width:150px}.who span{display:none}}
+@media(max-height:520px){#app.game{min-height:0;padding:6px 14px 8px}.game .bar{min-height:44px}.game .round{width:44px;height:42px;font-size:22px}.game #msg{min-height:40px;font-size:24px}.game .nums{grid-template-columns:repeat(10,1fr);margin-top:6px}.game .num{height:48px;font-size:28px}.petcard .e{font-size:80px}.petcard .n{font-size:32px}.petcard .r{margin:2px 0 8px}.go{height:56px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ---------- ЉУБИМЦИ: 0 обичан, 1 редак, 2 чаробан ---------- */
+const PETS=`🐶 ПАС 0|🐱 МАЧКА 0|🐹 ХРЧАК 0|🐰 ЗЕЦ 0|🐟 РИБИЦА 0|🐢 КОРЊАЧА 0|🐥 ПИЛЕ 0|🐸 ЖАБА 0|🐌 ПУЖ 0|🐭 МИШ 0|🐷 ПРАСЕ 0|🐑 ОВЦА 0|🐴 ПОНИ 0|🦆 ПАТКА 0|🐜 МРАВ 0|🐞 БУБАМАРА 0
+🦔 ЈЕЖ 1|🦊 ЛИСИЦА 1|🐼 ПАНДА 1|🐧 ПИНГВИН 1|🦉 СОВА 1|🐨 КОАЛА 1|🐵 МАЈМУН 1|🦜 ПАПАГАЈ 1|🐙 ХОБОТНИЦА 1|🐯 ТИГАР 1|🦁 ЛАВ 1|🐊 КРОКОДИЛ 1|🦈 АЈКУЛА 1
+🐲 ЗМАЈ 2|🦄 ЈЕДНОРОГ 2|🦖 ДИНОСАУРУС 2|👽 ВАНЗЕМАЉАЦ 2|🤖 РОБОТ 2|👻 ДУХ 2|🧟 ЗОМБИ 2`.split(/[|\n]/).map(x=>{const[e,n,r]=x.trim().split(" ");return{e,n,r:+r}});
+const RAR=[["ОБИЧАН","#4f8f3c"],["РЕДАК","#2468c4"],["ЧАРОБАН","#9434c9"]];
+const LEVELS=[["🟢","Лако"],["🟡","Средње"],["🔴","Тешко"]];
+const MAX=10,TRIES=4; // на тешком има 4 шута: довољно ако се паметно бира
+const NUM="нула један два три четири пет шест седам осам девет десет".split(" ");
+
+const $=s=>document.querySelector(s),app=$("#app"),rnd=n=>Math.floor(Math.random()*n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+
+/* ---------- ЧУВАЊЕ ---------- */
+const KEY="laki-blok",blank=(name,face,color)=>({name,face,color,pets:{},hist:[]});
+let S={quiet:false,players:[blank("Играч 1","🦖","#2f7fd6"),blank("Играч 2","🚀","#d2600c")]};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.players)S=o;else for(const k of["petarde","vozic-slova"]){const r=JSON.parse(localStorage.getItem(k));if(r&&r.players){r.players.forEach((p,i)=>{if(S.players[i])S.players[i].name=p.name});break}}}catch(e){}
+// имена важе за све игрице и чувају се само на овом уређају
+try{(JSON.parse(localStorage.getItem("igraci"))||[]).forEach((n,i)=>{if(n&&S.players[i])S.players[i].name=n})}catch(e){}
+const saveNames=()=>{try{localStorage.setItem("igraci",JSON.stringify(S.players.map(p=>p.name)))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- ЗВУК ---------- */
+let ac;
+function actx(){ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac}
+function tone(f,t=0,d=.18,type="triangle",v=.15,to){if(S.quiet)return;try{const c=actx(),o=c.createOscillator(),g=c.createGain(),n=c.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(c.destination);o.start(n);o.stop(n+d)}catch(e){}}
+const sfx={tap(){tone(520,0,.07)},kick(n){tone(150,0,.16,"square",.12,60);tone(300,.05,.5+n*.05,"sine",.07,600+n*70)},thud(){tone(110,0,.3,"sine",.3,45);tone(70,.03,.25,"square",.07,40)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.3))}};
+let voice=null;
+function pickVoice(){const v=window.speechSynthesis?speechSynthesis.getVoices():[],f=r=>v.find(x=>r.test(x.lang)&&/natural/i.test(x.name))||v.find(x=>r.test(x.lang));voice=f(/^sr/i)||f(/^(hr|bs)/i)||null}
+if(window.speechSynthesis){pickVoice();speechSynthesis.addEventListener("voiceschanged",pickVoice)}
+const LAT={љ:"lj",њ:"nj",џ:"dž",ђ:"đ",ж:"ž",ћ:"ć",ч:"č",ш:"š",а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",з:"z",и:"i",ј:"j",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"c"};
+function hush(){if(window.speechSynthesis)speechSynthesis.cancel()}
+function say(t){hush();if(!voice||S.quiet)return;t=t.toLowerCase();if(!/^sr/i.test(voice.lang))t=[...t].map(c=>LAT[c]||c).join("");const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.9;speechSynthesis.speak(u)}
+
+/* ---------- ЕКРАНИ ---------- */
+let who=[0],G=null;
+const BACK='<button class="round" id="back" aria-label="Назад">⬅️</button>';
+function screen(h,game){G=null;hush();app.className=game?"game":"";app.innerHTML=h;scrollTo(0,0)}
+const on=(s,f)=>app.querySelectorAll(s).forEach(e=>e.onclick=()=>f(e));
+const owned=p=>PETS.filter(x=>p.pets[x.n]).length;
+function home(){
+  screen(`<div class="bar"><a class="round" href="../index.html" aria-label="Све игрице" style="display:grid;place-items:center;text-decoration:none">🏠</a><div class="grow"></div><button class="round" id="par" aria-label="За родитеље">⚙️</button></div><div class="center"><div class="lucky">?</div><h1>Шутни лаки блок</h1><div class="row">${S.players.map((p,i)=>`<button class="player" data-i="${i}" style="background:${p.color}"><b>${p.face}</b>${esc(p.name)}</button>`).join("")}<button class="player" id="duo" style="background:#7a4fc0"><b>🤝</b>Заједно</button></div></div>`);
+  on("[data-i]",e=>{who=[+e.dataset.i];sfx.tap();menu()});$("#duo").onclick=()=>{who=[0,1];sfx.tap();menu()};$("#par").onclick=gate}
+function menu(){const ps=who.map(i=>S.players[i]);
+  screen(`<div class="bar">${BACK}</div><div class="center"><div class="row">${LEVELS.map((l,i)=>`<button class="lev" data-l="${i}"><b>${l[0]}</b>${l[1]}</button>`).join("")}</div><div class="row">${ps.map((p,i)=>`<button class="album-b" data-p="${who[i]}">${p.face} Љубимци: ${owned(p)} / ${PETS.length}</button>`).join("")}</div></div>`);
+  $("#back").onclick=home;on("[data-l]",e=>{sfx.tap();start(+e.dataset.l)});on("[data-p]",e=>{sfx.tap();album(S.players[+e.dataset.p])})}
+function album(p){
+  screen(`<div class="bar">${BACK}<div class="who" style="--me:${p.color}"><b>${p.face}</b>${esc(p.name)}</div></div><div class="album">${PETS.map(x=>{const n=p.pets[x.n];return `<div class="pet ${n?"":"no"}" style="--c:${RAR[x.r][1]}"><b>${n?x.e:"❔"}</b>${n?x.n+(n>1?" ×"+n:""):RAR[x.r][0]}</div>`}).join("")}</div>`);
+  $("#back").onclick=menu}
+
+/* ---------- ТЕРЕН И ПУТАЊА ----------
+   Број n увек баца блок тачно n једнаких корака далеко: тло је бројевна права. */
+const VW=1000,COL=20,B=42; // ширина света, ширина стубића, величина блока
+let lastT=0;
+function newRound(g){
+  g.x0=100+rnd(60);g.step=(955-g.x0)/MAX*(.84+Math.random()*.16);
+  do g.target=1+rnd(MAX);while(g.target===lastT);lastT=g.target;
+  for(let k=0;;k++){const amp=Math.max(0,75-k*.5),a=Math.random()*6,b=Math.random()*6,f=.8+Math.random();
+    g.e=Array.from({length:VW/COL},(_,i)=>Math.round((amp*(1+Math.sin(i/7*f+a))*.7+amp*.35*Math.sin(i/2.7+b))/COL)*COL);
+    if(amp===0||clear(g))break}
+  g.flags=[];g.lo=0;g.hi=MAX+1;g.tries=0;g.phase="aim";g.t=0;g.n=0;g.parts=[];g.stars=Array.from({length:4},()=>[Math.random(),Math.random(),.7+Math.random()*.6]);
+  strip(g);turn(g);msg(g.level===2?"👟".repeat(TRIES):"Колико јако?","");say("Колико јако?")}
+const top_=(g,x)=>g.H-g.base-g.e[Math.max(0,Math.min(g.e.length-1,Math.floor(x/COL)))];
+function arc(g,n,t){const x1=g.x0+n*g.step,y0=top_(g,g.x0)-B/2,y1=top_(g,x1)-B/2;return[g.x0+(x1-g.x0)*t,y0+(y1-y0)*t-4*g.k*n*g.step*t*(1-t)]}
+// ниједна путања не сме да удари у брдо пре свог места
+function clear(g){for(let n=1;n<=MAX;n++)for(let t=.03;t<.96;t+=.02){const[x,y]=arc(g,n,t);if(t<1-22/(n*g.step)&&y+B/2>top_(g,x)+2)return false}return true}
+
+/* ---------- ИГРА ---------- */
+function start(level){
+  screen(`<div class="bar">${BACK}<div class="who" id="who"></div><div class="grow" id="msg" role="status"></div></div><canvas id="cv" aria-label="Терен са метом"></canvas><div class="nums"></div>`,true);
+  $("#back").onclick=menu;const g=G={level,cur:0,H:500,base:110,k:.42};size(g);newRound(g);
+  let last=performance.now();const loop=now=>{if(G!==g)return;const dt=Math.min((now-last)/1000,.05);last=now;update(g,dt);draw(g);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+function size(g){const c=$("#cv");if(!c)return;const w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+  g.s=c.width/VW;g.H=c.height/g.s;g.base=Math.min(150,g.H*.2);g.k=Math.max(.2,Math.min(.75,(g.H-g.base-140)/860))}
+addEventListener("resize",()=>{if(G)size(G)});
+const player=g=>S.players[who[g.cur%who.length]];
+function turn(g){const p=player(g);document.documentElement.style.setProperty("--me",p.color);$("#who").innerHTML=`<b>${p.face}</b><span>${esc(p.name)}</span>`}
+function msg(t,c){const m=$("#msg");m.textContent=t;m.className="grow "+(c||"")}
+function strip(g){const s=$(".nums");s.classList.toggle("wait",g.phase!=="aim");s.innerHTML="";
+  for(let n=1;n<=MAX;n++){const b=document.createElement("button"),used=g.flags.some(f=>f.n===n),out=g.level===0&&(n<=g.lo||n>=g.hi);
+    b.className="num"+(used?" used":"")+(out?" out":"")+(g.phase!=="aim"&&g.n===n?" now":"");b.textContent=n;b.disabled=used||out;b.onclick=()=>kick(g,n);s.append(b)}}
+function kick(g,n){if(g.phase!=="aim")return;
+  g.n=n;g.tries++;g.phase="kick";g.t=0;strip(g);msg(String(n),"");say(NUM[n])}
+function update(g,dt){g.t+=dt;
+  g.parts=g.parts.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=900*dt;p.l-=dt;return p.l>0});
+  if(g.phase==="kick"&&g.t>.35){g.phase="fly";g.t=0;sfx.kick(g.n)}
+  else if(g.phase==="fly"&&g.t>=.75+g.n*.075)land(g);
+  else if(g.phase==="miss"&&g.t>1.5)after(g);
+  else if(g.phase==="hit"&&g.t>1.1)prize(g)}
+function spray(g,x,y,cols,n){for(let i=0;i<n;i++){const a=-Math.PI*Math.random(),v=120+Math.random()*330;g.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.6+Math.random()*.7,c:cols[i%cols.length],z:6+Math.random()*9})}}
+function land(g){const x=g.x0+g.n*g.step,y=top_(g,x);g.t=0;
+  if(g.n===g.target){g.phase="hit";sfx.win();spray(g,x,y-20,["#ffc21f","#ff6d5a","#4cc3f0","#9434c9","#fff"],60);msg("ПОГОДАК!","");return}
+  g.phase="miss";sfx.thud();spray(g,x,y,["#7a4d2b","#94633b","#63b545"],26);
+  const c=Math.floor(x/COL);[c-1,c,c+1].forEach(i=>{if(g.e[i]!==undefined)g.e[i]=Math.max(-20,g.e[i]-COL)}); // рупа као у Вормсима
+  const low=g.n<g.target;g.flags.push({n:g.n,low});if(low)g.lo=Math.max(g.lo,g.n);else g.hi=Math.min(g.hi,g.n);
+  msg(low?`${g.n} је мало! Већи број ➡️`:`⬅️ ${g.n} је много! Мањи број`,low?"low":"high");say(low?`${NUM[g.n]} је мало. Треба већи број.`:`${NUM[g.n]} је много. Треба мањи број.`)}
+function after(g){g.cur++;turn(g);g.t=0;
+  if(g.level===2&&g.tries>=TRIES){g.phase="lost";strip(g);msg(`Био је број ${g.target}`,"");say(`Био је број ${NUM[g.target]}. Пробај опет.`);record(g);
+    const n=$(".nums");n.innerHTML='<button class="go" style="grid-column:1/-1" aria-label="Опет">🔄</button>';n.classList.remove("wait");n.firstChild.onclick=()=>newRound(g);return}
+  g.phase="aim";strip(g);
+  // шта до сада знамо: 5 < 🐾 < 8. На тешком дете памти само.
+  if(g.level<2)msg((g.lo?g.lo+" < ":"")+"🐾"+(g.hi<=MAX?" < "+g.hi:""),"");else msg("👟".repeat(TRIES-g.tries),"")}
+function record(g){who.forEach(i=>{const h=S.players[i].hist;h.push(g.tries);if(h.length>10)h.shift()});save()}
+function roll(p,g){const k=g.level+(g.tries<=2?2:g.tries<=4?1:0),x=Math.random(),r=x<.05+.05*k?2:x<.28+.14*k?1:0;
+  const all=PETS.filter(q=>q.r===r),fresh=all.filter(q=>!p.pets[q.n]);const a=fresh.length?fresh:all;return a[rnd(a.length)]}
+function prize(g){g.phase="won";g.t=0;record(g);const pet=roll(player(g),g);
+  who.forEach(i=>{const p=S.players[i].pets;p[pet.n]=(p[pet.n]||0)+1});save();say(pet.n);
+  const w=document.createElement("div");w.className="win";w.innerHTML=`<div class="petcard" style="--c:${RAR[pet.r][1]}"><div class="e">${pet.e}</div><div class="n">${pet.n}</div><div class="r">${RAR[pet.r][0]}</div><button class="go" aria-label="Даље">➜</button></div>`;
+  app.append(w);w.querySelector(".go").onclick=()=>{w.remove();g.cur++;newRound(g)}}
+
+/* ---------- ЦРТАЊЕ ---------- */
+function draw(g){const c=$("#cv");if(!c)return;size(g);const x=c.getContext("2d"),H=g.H,R=(a,b,w,h,f)=>{x.fillStyle=f;x.fillRect(a,b,w,h)};
+  x.setTransform(g.s,0,0,g.s,0,0);const T=performance.now()/1000;
+  const sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#5fbdf0");sky.addColorStop(1,"#d5f1fb");R(0,0,VW,H,sky);
+  R(870,30,64,64,"#ffe27a");
+  g.stars.forEach(([a,b,z],i)=>{const cx=(a*1200+T*8*z)%1200-150,cy=20+b*H*.3;x.globalAlpha=.85;R(cx,cy+16*z,120*z,24*z,"#fff");R(cx+24*z,cy,62*z,24*z,"#fff");x.globalAlpha=1});
+  for(let i=0;i<14;i++){const h=60+50*Math.sin(i*1.7+1);R(i*76-10,H-g.base-h,78,h+g.base,"#a9d9c0")}
+  // тло
+  g.e.forEach((e,i)=>{const y=H-g.base-e,X=i*COL;R(X,y,COL+.6,H-y,"#94633b");R(X,y,COL+.6,14,"#63b545");R(X+(i%2)*10,y+14,10,6,"#63b545");
+    for(let j=1;y+j*COL+20<H;j++)if((i*7+j*13)%5===0)R(X+3,y+j*COL+16,12,8,(i+j)%3?"#7a4d2b":"#b0835a")});
+  // мета
+  const tx=g.x0+g.target*g.step,ty=top_(g,tx),big=1+.12*Math.sin(T*5);
+  x.textAlign="center";x.textBaseline="middle";
+  if(g.phase!=="hit"&&g.phase!=="won"){[[34,"#e23b2e"],[23,"#fff"],[12,"#e23b2e"]].forEach(([r,f])=>{x.fillStyle=f;x.beginPath();x.ellipse(tx,ty+3,r*big,r*.42*big,0,0,7);x.fill()});
+    x.font='52px "Segoe UI Emoji","Noto Color Emoji",sans-serif';x.fillStyle="#23304d";x.fillText("🐾",tx,ty-46-8*Math.sin(T*3))}
+  // трагови и заставице са бројевима
+
+  g.flags.forEach(f=>{x.fillStyle=f.low?"#0b5fa8":"#b3261e";x.globalAlpha=.35;for(let t=.05;t<1;t+=.5/f.n+.02){const[a,b]=arc(g,f.n,t);x.beginPath();x.arc(a,b,3.5,0,7);x.fill()}x.globalAlpha=1;
+    const fx=g.x0+f.n*g.step,fy=top_(g,fx);R(fx-3,fy-92,6,92,"#5b4330");R(fx+(f.low?0:-54),fy-94,54,46,f.low?"#0b5fa8":"#b3261e");x.fillStyle="#fff";x.font='900 40px "Segoe UI",sans-serif';x.fillText(f.n,fx+(f.low?28:-26),fy-69)});
+  if(g.phase==="lost"){x.fillStyle="#23304d";x.font='900 60px "Segoe UI",sans-serif';x.fillText(g.target,tx,ty-105)}
+  hero(g,x,R,T);
+  // блок
+  if(g.phase!=="won"){let bx=g.x0,by=top_(g,g.x0)-B/2,rot=0,sc=1;
+    if(g.phase==="fly"){const t=Math.min(1,g.t/(.75+g.n*.075));[bx,by]=arc(g,g.n,t);rot=t*Math.PI*.5*Math.round(2+g.n*.8)}
+    else if(g.phase==="hit"){bx=tx;by=ty-B/2;sc=1+g.t*.9;rot=Math.sin(g.t*45)*.16}
+    else if(g.phase==="miss"){if(g.t<.9){bx=g.x0+g.n*g.step;by=top_(g,bx)-B/2;rot=.2}}
+    x.save();x.translate(bx,by-(sc-1)*B/2);x.rotate(rot);x.scale(sc,sc);R(-B/2,-B/2,B,B,"#d98e00");R(-B/2+4,-B/2+4,B-8,B-8,"#ffc21f");[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>R(a*13-2,b*13-2,4,4,"#d98e00"));
+    x.fillStyle="#fff";x.font='900 32px "Segoe UI",sans-serif';x.fillText("?",0,1);x.restore()}
+  g.parts.forEach(p=>{x.globalAlpha=Math.min(1,p.l*2);R(p.x,p.y,p.z,p.z,p.c)});x.globalAlpha=1}
+// коцкасти играч у боји детета
+function hero(g,x,R,T){const X=g.x0-46,Y=top_(g,X),jump=g.phase==="hit"?Math.abs(Math.sin(g.t*9))*26:0,bob=g.phase==="aim"?Math.sin(T*3)*1.5:0,col=player(g).color;
+  let leg=0;if(g.phase==="kick")leg=g.t<.22?.9*g.t/.22:.9-(g.t-.22)/.13*2.4;else if(g.phase==="fly")leg=Math.min(0,-1.5+g.t*4);
+  const limb=(px,py,w,h,a,f,foot)=>{x.save();x.translate(px,py);x.rotate(a);R(-w/2,0,w,h,f);if(foot)R(-w/2,h-8,w+5,8,foot);x.restore()};
+  x.save();x.translate(X,Y-jump);
+  limb(-7,-32,12,32,0,"#33406b","#222");limb(6,-32,12,32,leg,"#3d4c80","#c9302c");
+  const up=g.phase==="hit"?2.7:0;limb(-15,-62,9,28,leg*.7+up,"#f0b98d");R(-14,-66+bob,28,36,col);limb(15,-62,9,28,-leg*.7-up,"#f0b98d");
+  R(-18,-102+bob,36,36,"#f5c49a");R(-18,-106+bob,36,12,"#5a3a20");R(-18,-98+bob,7,12,"#5a3a20");R(-1,-88+bob,6,8,"#23304d");R(10,-88+bob,6,8,"#23304d");R(1,-74+bob,12,g.phase==="hit"?6:3,"#a8452f");x.restore()}
+
+/* ---------- ЗА РОДИТЕЉЕ ---------- */
+function gate(){const a=6+rnd(4),b=6+rnd(4);screen(`<div class="bar">${BACK}</div><div class="center"><form class="panel"><h2>За родитеље</h2><label>Колико је ${a} × ${b}? <input type="number" id="ans" autocomplete="off"></label><button class="btn">Уђи</button></form></div>`);
+  $("#back").onclick=home;$("#ans").focus();$("form").onsubmit=e=>{e.preventDefault();+$("#ans").value===a*b?parents():($("#ans").value="")}}
+function parents(){const avg=h=>h.length?(h.reduce((a,b)=>a+b)/h.length).toFixed(1).replace(".",","):"–";
+  screen(`<div class="bar">${BACK}</div><div class="panel"><h2>Деца</h2>${S.players.map((p,i)=>`<label>${p.face} <input type="text" maxlength="12" data-n="${i}" value="${esc(p.name)}"> Љубимци: ${owned(p)}. Просечно шутева по мети: <b>${avg(p.hist)}</b></label>`).join("")}
+  <p>Дете које користи поредак бројева погађа најчешће за 3 шута, а увек може за 4. Просек изнад 4 значи да још нагађа.</p>
+  <h2>Нивои</h2><p>Лако: бројеви који више не долазе у обзир сами избледе. Средње: дете само закључује из записа као што је 5 &lt; 🐾 &lt; 8. Тешко: нема записа, а има само 4 шута.</p>
+  <h2>Звук</h2><label><input type="checkbox" id="qt" ${S.quiet?"checked":""}> Без звука</label><p>${voice?"Глас рачунара: "+esc(voice.name):"Овај прегледач нема српски глас. Обично га има Microsoft Edge (уз интернет)."}</p>
+  <h2>Почни испочетка</h2>${S.players.map((p,i)=>`<button class="btn" data-z="${i}">Обриши љубимце: ${esc(p.name)}</button>`).join("")}</div>`);
+  $("#back").onclick=home;app.querySelectorAll("[data-n]").forEach(e=>e.oninput=()=>{S.players[+e.dataset.n].name=e.value.trim()||"Играч "+(+e.dataset.n+1);save();saveNames()});
+  $("#qt").onchange=e=>{S.quiet=e.target.checked;save()};
+  on("[data-z]",e=>{const p=S.players[+e.dataset.z];if(confirm(`Обрисати све љубимце (${p.name})?`)){p.pets={};p.hist=[];save();parents()}})}
+home();
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="sr-Cyrl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Едукативне игрице</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:clamp(16px,3.5vh,34px);max-width:1080px;margin:auto;padding:20px 16px;font-family:"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;color:#1c2a4a;background:#fff3d6;user-select:none;-webkit-user-select:none}
+h1{font-size:clamp(32px,6vw,60px);font-weight:900;text-align:center;line-height:1.1}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(12px,2.2vw,24px)}
+a{display:flex;flex-direction:column;border-radius:26px;overflow:hidden;color:inherit;text-decoration:none;text-align:center;background:#fffdf6;box-shadow:0 8px 0 #1c2a4a30}
+a:active{transform:translateY(5px);box-shadow:0 3px 0 #1c2a4a30}
+a:focus-visible{outline:6px solid #1c2a4a;outline-offset:3px}
+.pic{height:clamp(120px,25vh,230px);display:grid;place-items:center;font-size:clamp(76px,15vh,140px);line-height:1}
+.voz{background:linear-gradient(#c9ebf5 74%,#7cc36a 74%)}
+.pet{background:linear-gradient(#17204a,#2c3a7a)}
+.blok{background:linear-gradient(#8fd6f5 74%,#63b545 74% 82%,#94633b 82%)}
+.riba{background:linear-gradient(#3c8f8c,#114a50)}
+.riba img{width:min(88%,330px);max-height:92%}
+.kocka{width:1em;height:1em;border-radius:.1em;background:#ffc21f;border:.08em solid #d98e00;color:#fff;font-weight:900;font-size:.85em;line-height:.8em;transform:rotate(-8deg)}
+b{display:block;padding:12px 8px 0;font-size:clamp(19px,3.4vw,32px);font-weight:900;line-height:1.15}
+small{display:block;padding:2px 8px 14px;font-size:clamp(15px,2.2vw,20px);font-weight:600}
+</style>
+</head>
+<body>
+<h1>Шта играмо?</h1>
+<nav>
+<a href="Citanje/igrica.html"><div class="pic voz" aria-hidden="true">🚂</div><b>Возић слова</b><small>читање</small></a>
+<a href="Citanje/petarde.html"><div class="pic pet" aria-hidden="true">🧨</div><b>Петарде</b><small>сабирање до 20</small></a>
+<a href="Citanje/laki-blok.html"><div class="pic blok" aria-hidden="true"><div class="kocka">?</div></div><b>Шутни лаки блок</b><small>већи и мањи број</small></a>
+<a href="Citanje/pecanje.html"><div class="pic riba" aria-hidden="true"><img src="slike/saran.svg" alt=""></div><b>Пецај са нама</b><small>рибе и слова</small></a>
+</nav>
+</body>
+</html>

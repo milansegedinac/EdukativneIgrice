@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="sr-Cyrl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Возић слова</title>
+<style>
+:root{--ink:#1c2a4a;--sky:#c9ebf5;--hill:#7cc36a;--hill2:#5dab55;--red:#e2473b;--sun:#ffc83a;--paper:#fffdf6;--rail:#6d5a4c;--me:#2f7fd6}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;color:var(--ink);background:linear-gradient(var(--sky) 0 72%,var(--hill) 72% 86%,var(--hill2) 86%) fixed;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:5px solid var(--ink);outline-offset:3px}
+#app{min-height:100%;display:flex;flex-direction:column;max-width:1080px;margin:auto;padding:14px 16px 20px}
+.bar{display:flex;align-items:center;gap:12px;min-height:64px}
+.round{width:64px;height:64px;flex:none;border-radius:50%;background:var(--paper);font-size:30px;box-shadow:0 4px 0 #1c2a4a33}
+.round:active,.tile:active,.pic:active,.act:active{transform:translateY(4px);box-shadow:none}
+.grow{flex:1}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center}
+h1{font-size:clamp(38px,8vw,76px);font-weight:900;letter-spacing:.01em;line-height:1.05}
+h2{font-size:clamp(24px,4vw,36px);font-weight:800}
+/* избор играча */
+.players{display:flex;flex-wrap:wrap;gap:20px;justify-content:center}
+.player{width:210px;padding:20px 12px;border-radius:26px;color:#fff;font-weight:800;font-size:28px;box-shadow:0 7px 0 #1c2a4a40}
+.player:active{transform:translateY(5px);box-shadow:0 2px 0 #1c2a4a40}
+.player b{display:block;font-size:80px;line-height:1.2}
+/* мапа */
+.map{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 0;margin:18px 0}
+.stop{position:relative;display:flex;justify-content:center}
+.stop::before{content:"";position:absolute;left:0;right:0;bottom:14px;height:16px;border-top:4px solid var(--rail);border-bottom:4px solid var(--rail);background:repeating-linear-gradient(90deg,var(--rail) 0 6px,transparent 6px 20px)}
+.sign{position:relative;width:88%;min-height:150px;padding:14px 6px 12px;margin-bottom:34px;border-radius:18px;background:var(--paper);border:5px solid var(--ink)}
+.sign .ls{font-size:clamp(20px,3.6vw,36px);font-weight:900;line-height:1.15;letter-spacing:.08em}
+.sign .st{margin-top:8px;font-size:clamp(12px,1.9vw,19px);white-space:nowrap}
+.sign.now{background:var(--sun)}
+.sign.lock{opacity:.6}
+.sign .st i{font-style:normal;opacity:.22;filter:grayscale(1)}
+.acts{display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
+.act{width:168px;padding:16px 8px;border-radius:24px;background:var(--paper);box-shadow:0 6px 0 #1c2a4a33;font-weight:800;font-size:19px}
+.act b{display:block;font-size:58px;line-height:1.25}
+.act.done{background:#e6f6cf}
+/* воз */
+.train{display:flex;align-items:flex-end;gap:6px;overflow-x:auto;padding:8px 4px 14px}
+.loco{font-size:62px;line-height:1;flex:none}
+.wag{flex:none;position:relative;min-width:58px;height:46px;margin-bottom:10px;border-radius:6px 6px 10px 10px;background:var(--me);text-align:center;font-size:32px;line-height:32px}
+.wag span{position:relative;top:-14px}
+.wag::before,.wag::after{content:"";position:absolute;bottom:-9px;width:17px;height:17px;border-radius:50%;background:var(--ink);border:4px solid #cfd6e4}
+.wag::before{left:7px}.wag::after{right:7px}
+.track{position:relative;flex:1;height:52px}
+.track::before{content:"";position:absolute;left:0;right:0;bottom:4px;height:12px;border-top:4px solid var(--rail);background:repeating-linear-gradient(90deg,var(--rail) 0 5px,transparent 5px 17px)}
+.track .t{position:absolute;bottom:14px;left:0;font-size:38px;line-height:1;transform:scaleX(-1);transition:left .7s}
+.track .f{position:absolute;right:0;bottom:14px;font-size:34px;line-height:1}
+/* задаци */
+#stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,3.5vh,34px);padding:10px 0}
+.big{font-size:clamp(100px,22vh,190px);line-height:1.1}
+.row{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.tile{min-width:clamp(74px,12vw,112px);height:clamp(84px,13vw,120px);padding:0 12px;border-radius:20px;background:var(--paper);font-size:clamp(46px,8vw,76px);font-weight:800;line-height:1;box-shadow:0 7px 0 #1c2a4a33}
+.pic{width:clamp(100px,20vw,190px);height:clamp(100px,20vw,190px);border-radius:26px;background:var(--paper);font-size:clamp(60px,12vw,116px);line-height:1;box-shadow:0 7px 0 #1c2a4a33}
+.cars{display:flex;justify-content:center;gap:clamp(3px,.8vw,9px);max-width:100%;padding-bottom:16px}
+.car{position:relative;flex:0 1 92px;min-width:0;width:92px;height:clamp(62px,12vw,104px);border-radius:10px 10px 16px 16px;background:var(--me);color:#fff;font-weight:800;font-size:clamp(26px,6.6vw,66px);line-height:1;padding:0}
+.car::before,.car::after{content:"";position:absolute;bottom:-14px;width:26%;aspect-ratio:1;border-radius:50%;background:var(--ink);border:4px solid #cfd6e4}
+.car::before{left:12%}.car::after{right:12%}
+.car.empty{background:#ffffffa0;box-shadow:inset 0 0 0 4px var(--me);color:var(--me)}
+.car.hot{background:var(--red)}
+.sent{background:var(--paper);border-radius:26px;padding:26px 30px;font-size:clamp(32px,6.4vw,64px);font-weight:800;line-height:1.3;text-align:center;max-width:100%}
+.sent span{display:inline-block;margin:0 .14em}
+.duo{font-size:clamp(110px,24vh,200px);font-weight:900;line-height:1.05;background:var(--paper);border-radius:34px;padding:8px 44px 16px;box-shadow:0 8px 0 #1c2a4a33}
+.duo{white-space:nowrap}.duo.sm{font-size:clamp(64px,12vh,96px);border-radius:24px;padding:2px 28px 10px}
+@media(max-width:620px){.duo{font-size:96px}}
+.go{background:var(--red);color:#fff;border-radius:50%;width:92px;height:92px;font-size:44px;box-shadow:0 7px 0 #1c2a4a40}
+.ok{background:#8ed060!important;color:var(--ink)!important}
+.no{animation:shake .4s;opacity:.3}
+.pop{animation:pop .45s}
+.who{display:flex;align-items:center;gap:8px;font-size:24px;font-weight:800;color:#fff;background:var(--me);border-radius:40px;padding:6px 18px 6px 10px}
+.who b{font-size:34px;line-height:1}
+@keyframes shake{25%{transform:translateX(-10px)}50%{transform:translateX(10px)}75%{transform:translateX(-6px)}}
+@keyframes pop{50%{transform:scale(1.18)}}
+.conf{position:fixed;top:-60px;font-size:38px;pointer-events:none;animation:fall 2.8s linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(500deg)}}
+/* за родитеље */
+.panel{background:var(--paper);border-radius:22px;padding:24px;margin-top:12px;font-size:18px;line-height:1.5;user-select:text}
+.panel h2{font-size:22px;margin:24px 0 8px}.panel h2:first-child{margin-top:0}
+.panel p{max-width:70ch}
+.panel input[type=text],.panel input[type=number]{font:inherit;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;width:170px;background:#fff}
+.panel label{display:block;margin:8px 0}
+.panel input[type=checkbox]{width:22px;height:22px;vertical-align:-4px}
+.btn{background:var(--ink);color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;margin:6px 8px 0 0}
+.recs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rec{width:54px;height:54px;border-radius:12px;background:#e4e8f0;font-size:26px;font-weight:800}
+.rec.has{background:#a9dc85}.rec.on{background:var(--red);color:#fff}
+@media(max-width:620px){.map{grid-template-columns:repeat(2,1fr)}.sign{min-height:120px}.act{width:142px}.player{width:150px;font-size:22px}.player b{font-size:60px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ---------- САДРЖАЈ: овде се лако додају речи и реченице ---------- */
+const STATIONS=["амтоу","ијсе","нкрл","вбдп","згшч","цжћх","њљф","ђџ"];
+const W={};
+`мама 👩|тата 👨|ауто 🚗|јаје 🥚|месо 🥩|мост 🌉|сат ⏰|уста 👄|осам 8️⃣
+нос 👃|рука ✋|око 👁️|рак 🦀|лама 🦙|кит 🐋|слон 🐘|кост 🦴|трактор 🚜|лук 🧅|мајмун 🐒|кокос 🥥|лимун 🍋|ракета 🚀|камион 🚚|сир 🧀|скије 🎿|орао 🦅|јелен 🦌|ананас 🍍|екран 🖥️
+сова 🦉|вук 🐺|вода 💧|банана 🍌|медвед 🐻|пас 🐶|диносаурус 🦕|дрво 🌳|авион ✈️|паук 🕷️|бубамара 🐞|лопта ⚽|робот 🤖|облак ☁️|кромпир 🥔|аутобус 🚌|јабука 🍎|крокодил 🐊|брод 🚢|крава 🐄|риба 🐟|врата 🚪|торба 🎒|лав 🦁|уво 👂
+змај 🐉|воз 🚂|коза 🐐|зуб 🦷|звезда ⭐|зебра 🦓|гитара 🎸|голуб 🕊️|јагода 🍓|пингвин 🐧|тигар 🐯|нога 🦵|шешир 🎩|миш 🐭|шаргарепа 🥕|крушка 🍐|чарапа 🧦|чоколада 🍫|шатор ⛺|чај 🍵|пчела 🐝|кишобран ☂️|шал 🧣|сендвич 🥪|палачинке 🥞|експлозија 💥|игла 🪡
+зец 🐰|лисица 🦊|сунце ☀️|срце ❤️|цвет 🌸|овца 🐑|птица 🐦|жаба 🐸|пуж 🐌|кућа 🏠|хлеб 🍞|чекић 🔨|свећа 🕯️|ћурка 🦃|хоботница 🐙|месец 🌙|краставац 🥒
+коњ 🐴|свиња 🐷|диња 🍈|краљ 🤴|земља 🌍|кључ 🔑|фока 🦭|фламинго 🦩|телефон 📞|жирафа 🦒|књига 📖|корњача 🐢|делфин 🐬|њушка 🐽|љут 😠
+ђеврек 🥯|џип 🚙|џудо 🥋|грожђе 🍇|нинџа 🥷`.split(/[|\n]/).forEach(x=>{const[w,e]=x.trim().split(" ");W[w]=e});
+// слике које се лако помешају никад нису понуђене заједно
+const SIMILAR=["птица орао голуб сова","ауто џип камион аутобус трактор","кит делфин риба фока","мама тата краљ нинџа џудо","лав тигар","свиња њушка","око уста нос уво","рука нога","коњ зебра","крава коза овца","јелен коза лама","ракета авион","диносаурус змај крокодил","лимун диња","пас вук медвед лисица","фламинго птица","вода чај","медвед миш","мост брод","краставац шаргарепа","звезда експлозија","месец звезда"].map(s=>s.split(" "));
+const LOOKALIKE={ћ:"ђ",ђ:"ћ",ц:"џш",џ:"цп",ш:"џц",и:"нп",н:"ип",п:"нл",л:"пљ",љ:"њл",њ:"љн",в:"бр",б:"вг",р:"вб",з:"ев",е:"зс",с:"ео",о:"сф",ф:"ор",ч:"уг",у:"чх",х:"жу",ж:"хк",к:"жх",г:"тб",т:"гп",д:"ла",а:"дл",м:"нл",ј:"гу"};
+const SENT=[["Слон има сурлу.",1],["Кит је у мору.",1],["Лимун лаје.",0],["Мама је камион.",0],["Рак има косу.",0],["Мајмун има руке.",1],["Ананас има крила.",0],
+["Риба плива.",1],["Авион лети.",1],["Лопта има браду.",0],["Банана је плава.",0],["Медвед воли мед.",1],["Пас има реп.",1],["Крава лети до облака.",0],
+["Коза свира гитару.",0],["Снег је топао.",0],["Зебра има пруге.",1],["Миш је мали.",1],["Тигар носи чарапе.",0],["Воз иде по шинама.",1],["Чоколада је слатка.",1],
+["Жаба носи ципеле.",0],["Зец воли шаргарепу.",1],["Хлеб се једе.",1],["Сунце је хладно.",0],["Лисица живи у шуми.",1],["Пуж је бржи од воза.",0],["Кућа има врата.",1],
+["Коњ једе телефон.",0],["Корњача има оклоп.",1],["Свиња лети на Месец.",0],["Жирафа има дуг врат.",1],["Фока вози бицикл.",0],["Кључ отвара врата.",1],
+["Пуж тренира џудо.",0],["Џип има точкове.",1],["Ђеврек се једе.",1],["Нинџа спава у чарапи.",0],["Грожђе има уши.",0],["Ђак иде у школу.",1]];
+const PALS=[..."🐶🐱🐸🦁🐵🐼🦊🐰🐯🐷🐮🐻🐨🐧🦉🦄🐲🦖🐙🦀🐢🦔🐺🐭🐔🤖👽🧙🥷🤡👻🎃🐝🦋🐞🦈🐬🦒🐘🦓"];
+const ACTS=[["letters","🔤","Слова"],["find","🔍","Како почиње?"],["build","🧩","Сложи реч"],["read","📖","Прочитај"],["silly","🤪","Истина или шала?"]];
+
+/* ---------- ПОМОЋНО ---------- */
+const $=s=>document.querySelector(s), app=$("#app");
+const rnd=n=>Math.floor(Math.random()*n);
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const lvlL=l=>STATIONS.findIndex(s=>s.includes(l));
+const lvl=t=>Math.max(...[...t.toLowerCase()].filter(c=>/[а-яђјљњћџ]/.test(c)).map(lvlL));
+const words=Object.keys(W);
+const known=s=>STATIONS.slice(0,s+1).join("");
+const up=t=>S.upper?t.toUpperCase():t;
+const alike=(a,b)=>a===b||SIMILAR.some(g=>g.includes(a)&&g.includes(b));
+
+/* ---------- ЧУВАЊЕ ---------- */
+const KEY="vozic-slova";
+const blank=(name,face,color)=>({name,face,color,stars:{},errs:{},pals:[]});
+let S={upper:true,unlock:false,players:[blank("Играч 1","🦖","#2f7fd6"),blank("Играч 2","🚀","#d9660f")]};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.players)S=o}catch(e){}
+// имена важе за све игрице и чувају се само на овом уређају
+try{(JSON.parse(localStorage.getItem("igraci"))||[]).forEach((n,i)=>{if(n&&S.players[i])S.players[i].name=n})}catch(e){}
+const saveNames=()=>{try{localStorage.setItem("igraci",JSON.stringify(S.players.map(p=>p.name)))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const has=(p,s,a)=>!!(p.stars[s]&&p.stars[s][a]);
+const actsOf=s=>ACTS.filter(a=>a[0]!=="silly"||s>=2);
+const openTo=p=>{let s=0;while(s<STATIONS.length-1&&has(p,s,"read"))s++;return s};
+
+/* ---------- ЗВУК ---------- */
+let ac;
+function tone(f,t=0,d=.18,type="triangle",v=.16){try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch(e){}}
+const sfx={ok(){tone(660);tone(880,.1,.25)},no(){tone(220,0,.2,"sine")},tap(){tone(520,0,.07)},whistle(){[0,.32].forEach((t,i)=>[620,780].forEach(f=>tone(f,t,i?.6:.22,"square",.05)))}};
+let voice=null;
+function pickVoice(){const v=window.speechSynthesis?speechSynthesis.getVoices():[];const f=r=>v.find(x=>r.test(x.lang)&&/natural/i.test(x.name))||v.find(x=>r.test(x.lang));voice=f(/^sr/i)||f(/^(hr|bs)/i)||null}
+if(window.speechSynthesis){pickVoice();speechSynthesis.addEventListener("voiceschanged",()=>{pickVoice();const e=$("#vs");if(e)e.textContent=voiceInfo()})}
+const LAT={љ:"lj",њ:"nj",џ:"dž",ђ:"đ",ж:"ž",ћ:"ć",ч:"č",ш:"š",а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",з:"z",и:"i",ј:"j",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"c"};
+let player=null, sayId=0;
+function hush(){sayId++;if(window.speechSynthesis)speechSynthesis.cancel();if(player){player.pause();player=null}}
+function tts(text){if(!voice)return;let t=text.toLowerCase();if(!/^sr/i.test(voice.lang))t=[...t].map(c=>LAT[c]||c).join("");const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.85;speechSynthesis.speak(u)}
+function say(text){hush();tts(text)}
+function sayLetter(l,then){hush();const id=sayId;
+  if(recs[l]){player=new Audio(recs[l]);player.onended=()=>{if(then&&id===sayId)tts(then)};player.play().catch(()=>{})}
+  else{tts(l);if(then)tts(then)}}
+const voiceInfo=()=>voice?"Глас рачунара: "+voice.name:"Овај прегледач нема српски глас. Отворите игрицу у програму Microsoft Edge (уз интернет) или снимите свој глас испод.";
+/* снимци гласа родитеља */
+const recs={};let db=null;
+try{const q=indexedDB.open(KEY,1);q.onupgradeneeded=()=>q.result.createObjectStore("r");q.onsuccess=()=>{db=q.result;const c=db.transaction("r").objectStore("r").openCursor();c.onsuccess=()=>{const k=c.result;if(k){recs[k.key]=k.value;k.continue()}}}}catch(e){}
+
+/* ---------- ЕКРАНИ ---------- */
+let runId=0, cur=0;
+function screen(html){runId++;hush();document.querySelectorAll(".conf").forEach(e=>e.remove());app.innerHTML=html;scrollTo(0,0)}
+const on=(sel,fn)=>app.querySelectorAll(sel).forEach(e=>e.onclick=()=>fn(e));
+const paint=p=>document.documentElement.style.setProperty("--me",p.color);
+
+function home(){
+  screen(`<div class="bar"><a class="round" href="../index.html" aria-label="Све игрице" style="display:grid;place-items:center;text-decoration:none">🏠</a><div class="grow"></div><button class="round" id="par" aria-label="За родитеље">⚙️</button></div>
+  <div class="center"><div class="loco" style="font-size:110px">🚂</div><h1>Возић слова</h1>
+  <div class="players">${S.players.map((p,i)=>`<button class="player" data-i="${i}" style="background:${p.color}"><b>${p.face}</b>${esc(p.name)}</button>`).join("")}
+  <button class="player" id="duo" style="background:#7a4fc0"><b>🤝</b>Заједно</button></div></div>`);
+  on("[data-i]",e=>{cur=+e.dataset.i;sfx.whistle();map()});
+  $("#duo").onclick=()=>{sfx.whistle();together()};
+  $("#par").onclick=gate;
+}
+function trainHtml(p){return `<div class="train"><div class="loco">🚂</div>${p.pals.map(x=>`<div class="wag"><span>${x}</span></div>`).join("")||'<div class="wag"></div>'}</div>`}
+function map(){
+  const p=S.players[cur],o=openTo(p);paint(p);
+  screen(`<div class="bar"><button class="round" id="back" aria-label="Назад">⬅️</button><div class="who"><b>${p.face}</b>${esc(p.name)}</div></div>
+  <div class="map">${STATIONS.map((l,s)=>{const lock=s>o&&!S.unlock;return `<div class="stop"><button class="sign ${s===o?"now":""} ${lock?"lock":""}" data-s="${s}" ${lock?"disabled":""}><div class="ls">${lock?"🔒<br>":""}${l.toUpperCase()}</div><div class="st">${actsOf(s).map(a=>has(p,s,a[0])?"⭐":"<i>⭐</i>").join("")}</div></button></div>`}).join("")}</div>${trainHtml(p)}`);
+  $("#back").onclick=home;on("[data-s]",e=>{sfx.tap();station(+e.dataset.s)});
+}
+function station(s){
+  const p=S.players[cur];paint(p);
+  screen(`<div class="bar"><button class="round" id="back" aria-label="Назад">⬅️</button></div><div class="center">
+  <div class="cars">${[...STATIONS[s]].map(l=>`<button class="car" data-l="${l}">${l.toUpperCase()}</button>`).join("")}</div>
+  <div class="acts">${actsOf(s).map(a=>`<button class="act ${has(p,s,a[0])?"done":""}" data-a="${a[0]}"><b>${a[1]}</b>${a[2]}${has(p,s,a[0])?" ⭐":""}</button>`).join("")}</div></div>`);
+  $("#back").onclick=map;on("[data-l]",e=>sayLetter(e.dataset.l));
+  on("[data-a]",e=>{const a=e.dataset.a;play(makeTasks(p,s,a).map(t=>({...t,p})),()=>station(s),()=>{
+    (p.stars[s]=p.stars[s]||{})[a]=1;const pal=newPal(p);save();party([p],pal,()=>a==="read"?map():station(s))})});
+}
+function newPal(p){const free=PALS.filter(x=>!p.pals.includes(x));if(!free.length)return "🏆";const x=free[rnd(free.length)];p.pals.push(x);return x}
+
+/* ---------- ПРАВЉЕЊЕ ЗАДАТАКА ---------- */
+// слова на којима дете греши бирају се чешће
+const hard=(p,w)=>[...w].reduce((a,l)=>a+Math.min(p.errs[l]||0,4),0)*.25+Math.random()*1.5;
+const rank=(p,a)=>a.map(x=>[hard(p,x),x]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+function pool(p,s,n){const fresh=rank(p,words.filter(w=>lvl(w)===s)),old=rank(p,words.filter(w=>lvl(w)<s));
+  const nf=Math.min(fresh.length,Math.max(Math.ceil(n*.7),n-old.length));let r=[...fresh.slice(0,nf),...old.slice(0,n-nf)];
+  r=shuf(r);while(r.length<n&&r.length<6)r=r.concat(r).slice(0,n);return r}
+function makeTasks(p,s,a){
+  if(a==="letters")return [...STATIONS[s]].flatMap(l=>[{k:"card",l},{k:"hunt",l,s}]);
+  if(a==="find"){const n=[...STATIONS[s]],o=rank(p,[...known(s-1)]).slice(0,8-n.length);return shuf([...n,...o]).map(l=>({k:"find",l,s}))}
+  if(a==="build")return pool(p,s,6).map(w=>({k:"build",w,s}));
+  if(a==="read")return pool(p,s,8).map(w=>({k:"read",w,s}));
+  const f=shuf(SENT.filter(x=>lvl(x[0])===s)),o=shuf(SENT.filter(x=>lvl(x[0])<s));return shuf([...f,...o].slice(0,6)).map(x=>({k:"silly",x,s}));
+}
+
+/* ---------- ВОЖЊА: редом кроз задатке ---------- */
+function play(q,quit,win){
+  const total0=q.length;let i=0;const shared=new Set(q.map(t=>t.p)).size>1;
+  screen(`<div class="bar"><button class="round" id="back" aria-label="Назад">⬅️</button><span id="who"></span><div class="track"><div class="t">🚂</div><div class="f">🏁</div></div><button class="round" id="ear" aria-label="Чуј поново">🔊</button></div><div id="stage"></div>`);
+  $("#back").onclick=quit;const id=runId;
+  const next=()=>{ if(id!==runId)return;
+    $(".track .t").style.left=`calc(${i/q.length} * (100% - 84px))`;
+    if(i>=q.length)return setTimeout(()=>id===runId&&win(),500);
+    const t=q[i];paint(t.p);if(shared)$("#who").innerHTML=`<div class="who pop"><b>${t.p.face}</b>${esc(t.p.name)}</div>`;
+    let missed=false,over=false;const st=$("#stage");st.innerHTML="";
+    const api={st,
+      miss(ls){sfx.no();if(!missed&&!t.again&&q.length<total0+4)q.push({...t,again:true});missed=true;[...ls].forEach(l=>t.p.errs[l]=(t.p.errs[l]||0)+1);save()},
+      done(ls,wait=1700){if(over)return;over=true;sfx.ok();if(!missed)[...ls].forEach(l=>{if(t.p.errs[l])t.p.errs[l]--});save();i++;setTimeout(next,wait)},
+      over:()=>over};
+    $("#ear").onclick=()=>{};TASK[t.k](t,api);
+  };next();
+}
+const ear=fn=>{$("#ear").onclick=fn};
+const el=(cls,txt,fn,tag="button")=>{const b=document.createElement(tag);b.className=cls;b.textContent=txt;if(fn)b.onclick=()=>fn(b);return b};
+const row=(cls,...k)=>{const r=document.createElement("div");r.className=cls;r.append(...k);return r};
+const exWords=l=>{const a=words.filter(w=>w[0]===l);return a.length?a:words.filter(w=>w.includes(l))};
+function others(l,s,n){const k=[...known(s)].filter(x=>x!==l),near=k.filter(x=>(LOOKALIKE[l]||"").includes(x));return [...new Set([...shuf(near).slice(0,2),...shuf(k)])].slice(0,n)}
+// вагони са словима: додир изговара слово
+function cars(w){return row("cars",...[...w].map(l=>el("car",up(l),b=>{b.classList.add("hot");setTimeout(()=>b.classList.remove("hot"),500);sayLetter(l)})))}
+
+const TASK={
+  card(t,g){const w=shuf(exWords(t.l))[0],hear=()=>sayLetter(t.l,w);
+    const L=el("duo",t.l.toUpperCase()+" "+t.l,hear);
+    const pics=row("row",el("big",W[w],()=>say(w)));
+    g.st.append(L,pics,el("go","➜",()=>{if(!g.over()){sfx.tap();g.done("",150)}}));ear(hear);hear()},
+  hunt(t,g){let left=4;const d=[...known(t.s)].filter(x=>x!==t.l),fill=[...d,..."нксвел".replace(t.l,"")];
+    const wrong=shuf(fill).slice(0,6),tiles=shuf([t.l,t.l.toUpperCase(),t.l,t.l.toUpperCase(),...wrong.map(x=>rnd(2)?x:x.toUpperCase())]);
+    const box=row("row",...tiles.map(c=>el("tile",c,b=>{if(g.over()||b.disabled)return;b.disabled=true;
+      if(c.toLowerCase()===t.l){b.classList.add("ok","pop");sayLetter(t.l);if(--left)sfx.tap();else g.done(t.l,1300)}
+      else{b.classList.add("no");g.miss(t.l)}})));box.style.maxWidth="720px";
+    const h=()=>sayLetter(t.l);g.st.append(el("duo sm","🔍 "+t.l.toUpperCase()+" "+t.l,h),box);ear(h)},
+  find(t,g){const c=words.filter(w=>w[0]===t.l),w=c.length?c[rnd(c.length)]:exWords(t.l)[0],h=()=>say(w);
+    const line=row("cars",...[...w].map((l,i)=>el("car empty",i?"•":"?",null,"div")));
+    const opts=shuf([t.l,...others(t.l,t.s,3)]);
+    g.st.append(el("big",W[w],h),line,row("row",...opts.map(l=>el("tile",up(l),b=>{if(g.over()||b.disabled)return;
+      if(l===t.l){b.classList.add("ok","pop");[...w].forEach((x,i)=>{line.children[i].textContent=up(x);if(!i)line.children[i].classList.remove("empty")});sayLetter(l,w);g.done(l,2400)}
+      else{b.disabled=true;b.classList.add("no");g.miss(t.l+l)}}))));ear(h);h()},
+  build(t,g){let i=0;const w=t.w,h=()=>say(w);
+    const line=row("cars",...[...w].map(()=>el("car empty","",null,"div")));
+    const extra=t.s>=2&&w.length<7?shuf([...known(t.s)].filter(l=>!w.includes(l))).slice(0,2):[];
+    let mix=shuf([...w,...extra]);
+    g.st.append(el("big",W[w],h),line,row("row",...mix.map(l=>el("tile",up(l),b=>{if(g.over()||b.disabled)return;
+      if(l===w[i]){b.disabled=true;b.style.visibility="hidden";const c=line.children[i++];c.textContent=up(l);c.className="car pop";
+        if(i===w.length){say(w);g.done(w,2200)}else{sfx.tap();sayLetter(l)}}
+      else{b.classList.remove("no");void b.offsetWidth;b.classList.add("no");setTimeout(()=>b.classList.remove("no"),450);g.miss(w[i])}}))));ear(h);h()},
+  read(t,g){const w=t.w,n=t.s>=3?3:2,ds=[];
+    // прво слике које почињу истим словом, да дете прочита целу реч
+    for(const x of [...shuf(words.filter(x=>x[0]===w[0])),...shuf(words)]){if(ds.length>=n)break;if(![w,...ds].some(y=>alike(x,y)))ds.push(x)}
+    g.st.append(cars(w),row("row",...shuf([w,...ds]).map(x=>el("pic",W[x],b=>{if(g.over()||b.disabled)return;
+      if(x===w){b.classList.add("ok","pop");say(w);g.done(w)}else{b.disabled=true;b.classList.add("no");g.miss(w)}}))));
+    // помоћ: изговара слово по слово, не целу реч
+    let step=0;ear(()=>{const c=g.st.querySelectorAll(".car");c[step%c.length].click();step++})},
+  silly(t,g){const[x,yes]=t.x,s=el("sent","",null,"div");x.split(" ").forEach(w=>s.append(el("",up(w),null,"span"),document.createTextNode(" ")));
+    const face=el("big","🤔",null,"div");
+    g.st.append(face,s,row("row",...[["👍",1],["🤪",0]].map(([e,v])=>el("pic",e,b=>{if(g.over()||b.disabled)return;
+      if(v===yes){b.classList.add("ok","pop");face.textContent=yes?"😃":"😂";say(x);g.done("",3000)}else{b.disabled=true;b.classList.add("no");g.miss("")}}))));
+    ear(()=>say(x))}
+};
+
+/* ---------- ЗАЈЕДНО: наизменично, свако на свом нивоу ---------- */
+function together(){
+  const lists=S.players.map(p=>{const s=openTo(p);const k=["find","read","build","read","find"];if(s>=2)k[4]="silly";
+    const used=new Set();return k.map(a=>{const ts=makeTasks(p,s,a),id=t=>t.w||t.l||t.x[0];const t=ts.find(t=>!used.has(id(t)))||ts[0];used.add(id(t));return {...t,p}})});
+  const q=[];for(let i=0;i<5;i++)q.push(lists[0][i],lists[1][i]);
+  play(q,home,()=>{const x=S.players.map(newPal);save();party(S.players,x.join(" "),home)});
+}
+function party(ps,pal,then){
+  paint(ps[0]);
+  screen(`<div class="center"><div class="big pop">${pal}</div><h1>БРАВО!</h1>${ps.map(trainHtml).map(x=>`<div style="max-width:100%">${x}</div>`).join("")}<button class="go" aria-label="Даље">➜</button></div>`);
+  app.querySelectorAll(".train").forEach((t,i)=>{t.style.setProperty("--me",ps[i].color);t.scrollLeft=1e5});
+  sfx.whistle();[523,659,784,1047].forEach((f,i)=>tone(f,.9+i*.13,.3));setTimeout(()=>$("h1")&&$("h1").textContent==="БРАВО!"&&say("Браво!"),1500);
+  for(let i=0;i<22;i++){const c=el("conf",["⭐","🎉","🎈"][i%3],null,"div");c.style.left=rnd(96)+"vw";c.style.animationDelay=Math.random()*1.4+"s";document.body.append(c)}
+  $(".go").onclick=then;
+}
+
+/* ---------- ЗА РОДИТЕЉЕ ---------- */
+function gate(){const a=6+rnd(4),b=6+rnd(4);
+  screen(`<div class="bar"><button class="round" id="back" aria-label="Назад">⬅️</button></div><div class="center"><form class="panel"><h2>За родитеље</h2><label>Колико је ${a} × ${b}? <input type="number" id="ans" autocomplete="off"></label><button class="btn">Уђи</button></form></div>`);
+  $("#back").onclick=home;$("#ans").focus();$("form").onsubmit=e=>{e.preventDefault();+$("#ans").value===a*b?parents():($("#ans").value="")}}
+let mr=null,mrL=null;
+function parents(){
+  const hardest=p=>Object.entries(p.errs).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0].toUpperCase()).join(", ")||"за сада ниједно";
+  screen(`<div class="bar"><button class="round" id="back" aria-label="Назад">⬅️</button></div><div class="panel">
+  <h2>Деца</h2>${S.players.map((p,i)=>`<label>${p.face} <input type="text" maxlength="12" data-n="${i}" value="${esc(p.name)}"> Станица ${openTo(p)+1} од ${STATIONS.length}. Слова за вежбу: <b>${hardest(p)}</b></label>`).join("")}
+  <h2>Подешавања</h2>
+  <label><input type="checkbox" id="low" ${S.upper?"":"checked"}> Речи пиши малим словима (кад савладају велика)</label>
+  <label><input type="checkbox" id="unl" ${S.unlock?"checked":""}> Откључај све станице</label>
+  <h2>Глас</h2><p id="vs">${esc(voiceInfo())}</p>
+  <p>Можете снимити како ви изговарате слова. Додирните слово, изговорите кратак глас („м”, а не „ем”), па га додирните поново. Снимци остају само на овом уређају.</p>
+  <div class="recs">${[...known(7)].map(l=>`<button class="rec ${recs[l]?"has":""}" data-r="${l}">${l.toUpperCase()}</button>`).join("")}</div><p id="rm" role="status"></p>
+  <button class="btn" id="delr">Обриши снимке</button>
+  <h2>Почни испочетка</h2>${S.players.map((p,i)=>`<button class="btn" data-z="${i}">Обриши напредак: ${esc(p.name)}</button>`).join("")}</div>`);
+  const stop=()=>{if(mr&&mr.state!=="inactive")mr.stop()};
+  $("#back").onclick=()=>{stop();home()};
+  app.querySelectorAll("[data-n]").forEach(e=>e.oninput=()=>{S.players[+e.dataset.n].name=e.value.trim()||"Играч "+(+e.dataset.n+1);save();saveNames()});
+  $("#low").onchange=e=>{S.upper=!e.target.checked;save()};$("#unl").onchange=e=>{S.unlock=e.target.checked;save()};
+  on("[data-z]",e=>{const p=S.players[+e.dataset.z];if(confirm(`Обрисати сав напредак (${p.name})?`)){p.stars={};p.errs={};p.pals=[];save();parents()}});
+  $("#delr").onclick=()=>{if(confirm("Обрисати све снимке гласа?")){Object.keys(recs).forEach(k=>delete recs[k]);if(db)db.transaction("r","readwrite").objectStore("r").clear();parents()}};
+  on("[data-r]",async e=>{const l=e.dataset.r;if(mr&&mr.state==="recording"){const same=mrL===l;stop();if(same)return}
+    try{hush();const s=await navigator.mediaDevices.getUserMedia({audio:true}),m=new MediaRecorder(s),ch=[];mr=m;mrL=l;
+      m.ondataavailable=x=>ch.push(x.data);
+      m.onstop=()=>{s.getTracks().forEach(t=>t.stop());e.classList.remove("on");const f=new FileReader();f.onload=()=>{recs[l]=f.result;if(db)db.transaction("r","readwrite").objectStore("r").put(f.result,l);e.classList.add("has");sayLetter(l);const r=$("#rm");if(r)r.textContent="Снимљено: "+l.toUpperCase()};f.readAsDataURL(new Blob(ch,{type:m.mimeType}))};
+      m.start();e.classList.add("on");$("#rm").textContent="Снимам "+l.toUpperCase()+"… додирните поново за крај."}
+    catch(x){$("#rm").textContent="Микрофон није доступан. Дозволите га у прегледачу, па покушајте поново."}});
+}
+home();
+</script>
+</body>
+</html>
