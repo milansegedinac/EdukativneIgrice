@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="sr-Cyrl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Птице на ливади</title>
+<style>
+:root{--ink:#24331f;--card:#fffdf3;--leaf:#4f9a3d;--sun:#ffd23f;--poppy:#d9432f;--me:#2c7a52}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;color:var(--ink);background:linear-gradient(#bfe6f7 0 40%,#a9d977 40%,#79bb52) fixed;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;touch-action:manipulation}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:5px solid var(--poppy);outline-offset:2px}
+button:active{transform:translateY(3px)}
+#app{min-height:100%;display:flex;flex-direction:column;max-width:1200px;margin:auto;padding:12px 14px 16px}
+#app.game{height:100%}
+.bar{display:flex;align-items:center;gap:10px;min-height:60px}
+.grow{flex:1}
+.round{width:58px;height:58px;flex:none;border-radius:50%;background:var(--card);font-size:27px;box-shadow:0 4px 0 #0002;display:grid;place-items:center;text-decoration:none}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+h1{font-size:clamp(36px,7.6vw,74px);font-weight:900;line-height:1.05}
+.row{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center}
+.player{width:200px;padding:12px 8px 16px;border-radius:26px;color:#fff;font-weight:800;font-size:26px;box-shadow:0 7px 0 #0003}
+.player b{display:block;font-size:76px;line-height:1.25}.player.two b{font-size:56px;line-height:1.7;white-space:nowrap}
+.lev{padding:14px 26px;border-radius:40px;background:#fffdf3b0;font-weight:800;font-size:23px;border:5px solid transparent}
+.lev.on{background:var(--card);border-color:var(--poppy)}
+.start{background:var(--poppy);color:#fff;border-radius:50px;padding:20px 52px;font-size:36px;font-weight:900;box-shadow:0 8px 0 #0003}
+.album-b{background:var(--sun);border-radius:40px;padding:12px 26px;font-size:22px;font-weight:800;box-shadow:0 5px 0 #0002}
+.who{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:800;background:var(--me);color:#fff;border-radius:40px;padding:4px 16px 4px 8px}
+.who b{font-size:30px;line-height:1}
+#msg{font-size:clamp(20px,3.6vw,32px);font-weight:900;text-align:center}
+#cv{flex:1;min-height:0;width:100%;border-radius:20px;display:block}
+.spell{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.2vh,22px)}
+.photo{position:relative;background:linear-gradient(#dff2fb,#eef7dc);border-radius:26px;padding:4px 24px}
+.photo img{display:block;height:min(37vh,360px);max-width:100%;object-fit:contain}
+.slots{display:flex;gap:clamp(3px,.8vw,9px);width:100%;max-width:900px;justify-content:center}
+.slot{flex:0 1 84px;min-width:0;height:clamp(50px,10vw,90px);border-radius:12px;background:#fffdf366;border:4px dashed #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(25px,6.6vw,60px);line-height:1}
+.slot.f{background:var(--card);border-style:solid;border-color:var(--card)}
+.slot.next{border-color:var(--poppy);background:#fffdf3b0}
+.slot.peek{color:#24331f66}
+.tiles{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:860px}
+.tile{width:clamp(56px,9vw,88px);height:clamp(60px,9.4vw,90px);border-radius:16px;background:var(--card);font-size:clamp(34px,6vw,56px);font-weight:900;line-height:1;box-shadow:0 5px 0 #0003}
+.tiles.abc{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;width:100%}
+.tiles.abc .tile{width:auto;height:clamp(46px,7.6vw,64px);font-size:clamp(26px,4.6vw,42px);border-radius:12px}
+.no{animation:shake .4s}.pop{animation:pop .35s}
+@keyframes shake{25%{transform:translateX(-9px)}50%{transform:translateX(9px)}75%{transform:translateX(-5px)}}
+@keyframes pop{40%{transform:scale(1.2)}}
+.facts{font-size:clamp(20px,3.4vw,29px);font-weight:900;text-align:center;min-height:1.4em}
+.facts b{background:var(--sun);border-radius:30px;padding:2px 16px;margin-left:8px;display:inline-block}
+.go{background:var(--poppy);color:#fff;border-radius:50%;width:88px;height:88px;font-size:42px;box-shadow:0 6px 0 #0003}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:12px}
+.bird{background:var(--card);border-radius:18px;padding:6px 6px 10px;text-align:center;font-weight:900;font-size:17px;letter-spacing:.02em}
+.bird img{display:block;width:100%;aspect-ratio:1.25}
+.bird.no-c{background:#fffdf370}.bird.no-c img{filter:brightness(0);opacity:.3}
+.panel{background:var(--card);border-radius:20px;padding:24px;margin-top:12px;font-size:18px;line-height:1.5;text-align:left}
+.panel h2{font-size:22px;margin:22px 0 8px}.panel h2:first-child{margin-top:0}.panel p{max-width:70ch}
+.panel label{display:block;margin:8px 0}
+.panel input[type=text],.panel input[type=number]{font:inherit;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;width:170px;background:#fff}
+.panel input[type=checkbox]{width:22px;height:22px;vertical-align:-4px}
+.btn{background:var(--ink);color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;margin:6px 8px 0 0}
+@media(max-width:620px){.player{width:148px;font-size:21px}.player b{font-size:58px}.player.two b{font-size:42px;line-height:1.73}.lev{font-size:17px;padding:9px 13px}.tiles.abc{grid-template-columns:repeat(6,1fr)}.album{grid-template-columns:repeat(2,1fr)}.photo img{height:30vh}.bar{gap:7px}.round{width:50px;height:50px;font-size:23px}.who{font-size:17px;padding:3px 11px 3px 6px;min-width:0}.who b{font-size:25px}}
+@media(max-height:520px){#app{padding:6px 14px}.bar{min-height:42px}.round{width:42px;height:42px;font-size:20px}.photo img{height:33vh}.spell{gap:6px}.slot{height:44px;font-size:28px}.tile{width:48px;height:46px;font-size:30px}.tiles.abc{grid-template-columns:repeat(15,1fr)}.tiles.abc .tile{height:37px;font-size:22px}.go{width:54px;height:54px;font-size:27px}.facts{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* =====================  ПТИЦЕ  =====================
+ sh: облик | c: тело | w: крило [боја, врх] | t: реп [дужина, ширина, врста] tc: боја репа ta: угао
+ b: кљун [врста, дужина, боја] | l: ноге | st: где слеће (b грана, g трава, w вода, t стабло) | z: величина
+ P: шаре редом: belly стомак, breast груди, back леђа, hood глава, cap капа, cheek образ, bib подбрадак, mask трака кроз око … */
+const BIRDS=[
+{n:"ВРАБАЦ",sh:"song",c:"#b3a896",w:["#96602f","#4d3420"],t:[62,24,"sq"],tc:"#5d4632",b:["cone",19,"#3b3632"],P:[["back","#8f6238"],["nape","#8a4c25"],["cap","#77736d"],["cheek","#ddd6c8"],["bib","#25211e"]],bar:["#f1e9da"],wl:4,z:.8},
+{n:"СЕНИЦА",sh:"song",c:"#f3d23c",w:["#6d8fae","#34485a"],t:[66,22,"sq"],tc:"#4d6a85",b:["thin",15,"#26262a"],P:[["back","#8d9a3e"],["tie","#1d1d20"],["hood","#1d1d20"],["cheek","#fff",1.25]],bar:["#fff"],wl:6,z:.8},
+{n:"ЛАСТА",sh:"slim",c:"#f7ecd9",w:["#24407c","#141d36"],t:[128,46,"lyre"],tc:"#1c2c58",b:["thin",11,"#22222a"],P:[["back","#24407c"],["collar","#24407c",.3,17],["cap","#24407c"],["face","#b5452b"],["bib","#b5452b"]],wl:52,z:.85,l:"#40343a"},
+{n:"РОДА",sh:"stork",c:"#fbfaf5",w:["#fbfaf5","#1c1c22"],mix:.42,t:[26,30,"sq"],tc:"#fbfaf5",b:["dagger",74,"#d8351f"],l:"#d8351f",st:"g",wl:26,z:1.6},
+{n:"ЧАПЉА",sh:"heron",c:"#b9c3cc",w:["#93a3b2","#39434f"],t:[28,24,"sq"],tc:"#8696a5",b:["dagger",62,"#dda032"],l:"#8a7748",st:"g",P:[["neck","#f4f4ef"],["hood","#f6f6f2"],["brow","#1f242c",2.2]],crest:"plume",cc:"#1f242c",wl:14,z:1.55},
+{n:"ЖДРАЛ",sh:"crane",c:"#a9b1b8",w:["#9aa3ab","#4b535b"],t:[52,54,"drop"],tc:"#4a515a",b:["dagger",40,"#8d8a72"],l:"#2f3136",st:"g",P:[["neck","#33373d"],["hood","#33373d"],["nape","#f2f2ee"],["crown","#cf3423"]],wl:4,z:1.6},
+{n:"ПЕЛИКАН",sh:"pelican",c:"#f5f1ea",w:["#f1ece3","#54504d"],t:[26,34,"sq"],tc:"#ebe5da",b:["pouch",104,"#e3a13a"],l:"#7b7a80",st:"g",P:[["face","#f0c9b4"]],crest:"tuft",cc:"#f1ece3",wl:14,z:1.7,ec:"#e9d9a0"},
+{n:"ЛАБУД",sh:"swan",c:"#fdfdfb",w:["#fbfbf9","#e3e5e8"],t:[24,28,"point"],tc:"#f3f4f5",b:["flat",36,"#ec7a23"],P:[["face","#1f1f22"]],st:"w",wl:6,z:1.6},
+{n:"ПАТКА",sh:"duck",c:"#c4c2bd",w:["#a39a90","#5a4a40"],t:[34,28,"point"],tc:"#f1efe9",b:["flat",40,"#e6c02f"],P:[["breast","#6d3b25"],["neck","#1f6a4a"],["hood","#1f6a4a"],["collar","#fff",.3,8]],bar:["#2f57b8"],st:"w",wl:0,z:1.15},
+{n:"ГУСКА",sh:"goose",c:"#a89c8e",w:["#8a7d70","#4d443c"],t:[30,30,"sq"],tc:"#efece6",b:["goose",36,"#ee8534"],l:"#e58c80",st:"g",P:[["belly","#d9d1c5"],["bars","#7d7064"]],wl:10,z:1.4},
+{n:"ЛИСКА",sh:"duck",c:"#2b2d33",w:["#33363d","#1c1e22"],t:[18,20,"sq"],tc:"#24262b",b:["cone",30,"#f6f1e8"],P:[["shield","#fbf7ef"]],st:"w",ec:"#c72a1c",wl:0,z:1},
+{n:"КОРМОРАН",sh:"cormorant",c:"#24272c",w:["#3a3930","#17181b"],t:[66,30,"round"],tc:"#1d1f23",b:["hook",44,"#8a8a7c"],l:"#1d1f23",P:[["face","#efc33c"],["jaw","#f3efe4"]],ec:"#2f9a78",st:"b",wl:6,z:1.4},
+{n:"ГАЛЕБ",sh:"gull",c:"#fdfdfb",w:["#aab6c1","#1f2226"],mix:.72,t:[36,28,"sq"],tc:"#fdfdfb",b:["gull",32,"#efc02c"],l:"#e8b98f",st:"g",wl:44,z:1.2,ec:"#f0dc8a"},
+{n:"ВИВАК",sh:"gull",c:"#fbfaf6",w:["#2f6a55","#1b2226"],t:[36,30,"sq"],tc:"#fbfaf6",tb:["#1d2126",1],b:["thin",19,"#1d2126"],l:"#b8574a",st:"g",P:[["back","#2f6a55"],["breast","#1d2126"],["bib","#1d2126"],["cap","#1d2126"],["vent","#d38a4a"]],crest:"lapwing",cc:"#1d2126",wl:16,z:1},
+{n:"ФАЗАН",sh:"game",c:"#b5602a",w:["#a87038","#6a4322"],t:[150,30,"point"],tc:"#c39a5c",tb:["#5a3d20",9],b:["hook",19,"#e8dcb4"],l:"#8d8576",st:"g",P:[["scales","#5b2714"],["neck","#1f5a4a"],["hood","#1f5a4a"],["face","#d32a20",1.25],["collar","#fbfbf6",.33,9]],crest:"ears",cc:"#1f5a4a",wl:0,z:1.35},
+{n:"ЈАРЕБИЦА",sh:"game",c:"#a9aba6",w:["#99784f","#6d5235"],t:[24,30,"round"],tc:"#b35d2f",b:["hook",16,"#8c9298"],l:"#8f8a82",st:"g",P:[["back","#a5845a"],["patch","#7a3b1c"],["nape","#8f7350"],["face","#d9803a",1.5],["flank","#a5572c"]],wl:0,z:.95},
+{n:"ПРЕПЕЛИЦА",sh:"game",hs:.92,c:"#d6b27c",w:["#9c7344","#6b4a2a"],t:[8,18,"round"],tc:"#8a6438",b:["hook",14,"#6b6459"],l:"#d9b48c",st:"g",P:[["back","#94703f"],["streak","#6b4827"],["cap","#5f4226"],["brow","#f3e4bd",1.6],["bib","#4a3322",.6]],wstreak:"#f0dfb4",wl:0,z:.75},
+{n:"ГОЛУБ",sh:"pigeon",c:"#9aa6b4",w:["#aeb8c3","#59636f"],t:[56,34,"sq"],tc:"#7d8996",tb:["#3a424c",1],b:["dove",19,"#4b4a4e"],l:"#cf4a4a",P:[["neck","#4f8a6e"],["breast","#8a6e96"],["hood","#76838f"]],bar:["#2b3037","#2b3037"],ec:"#ea7a22",wl:14},
+{n:"ГУГУТКА",sh:"pigeon",c:"#dccbbd",w:["#c4b09c","#6e6258"],t:[92,30,"sq"],tc:"#b9a898",te:"#fff",b:["dove",18,"#3a3638"],l:"#b8506a",P:[["breast","#e0c5c0"],["halfring","#26232a"]],ec:"#b3252a",wl:14,z:.95},
+{n:"КОС",sh:"song",c:"#25252a",w:["#2d2d33","#19191d"],t:[88,28,"round"],tc:"#1d1d21",b:["thin",25,"#f09a1e"],ring:"#f09a1e",wl:12,z:.95},
+{n:"ЧВОРАК",sh:"song",c:"#33363f",w:["#4a4038","#211e1e"],t:[38,24,"sq"],tc:"#2b2726",b:["thin",28,"#edc53a"],l:"#b5604a",P:[["neck","#5a3f7a"],["breast","#2f6a5a"],["spots","#f0e3bf"]],wl:18,z:.9},
+{n:"СЛАВУЈ",sh:"song",c:"#cdb698",w:["#8f633b","#6d4828"],t:[76,26,"round"],tc:"#a8522a",b:["thin",18,"#6b5340"],P:[["back","#98693f"],["belly","#efe6d4"],["cap","#98693f"]],ring:"#f3ead8",wl:4,z:.85},
+{n:"ЦРВЕНДАЋ",sh:"song",hs:1.08,c:"#ece6da",w:["#857250","#64533a"],t:[58,22,"sq"],tc:"#6f5d40",b:["thin",14,"#3a322b"],P:[["back","#8b7853"],["cap","#8b7853"],["breast","#e2622a",1.12],["face","#e2622a",1.5],["bib","#e2622a",1.35]],wl:2,z:.8},
+{n:"ШТИГЛИЦ",sh:"song",c:"#ede0cb",w:["#1f1d20","#1f1d20"],t:[54,24,"fork"],tc:"#1f1d20",b:["cone",24,"#ead9c3"],P:[["back","#b58a58"],["flank","#c79a66"],["cheek","#fff",1.4],["nape","#1f1d20"],["face","#d2261f",1.6]],bar:["#f5cd2c","#f5cd2c"],barw:15,wl:10,z:.78},
+{n:"ЗЕБА",sh:"song",c:"#d98d6c",w:["#4a3c36","#2c2523"],t:[68,24,"fork"],tc:"#38322f",te:"#fff",b:["cone",19,"#6a7c92"],P:[["belly","#eecdb8"],["back","#93573a"],["cap","#6b89a6"],["nape","#6b89a6"]],bar:["#fff","#fff"],wl:8,z:.82},
+{n:"ЗЕЛЕНТАРКА",sh:"song",hs:1.06,c:"#a7b443",w:["#8b984a","#4f5636"],t:[52,26,"fork"],tc:"#6c7038",te:"#f2d52f",b:["cone",24,"#ecd9c0"],P:[["back","#82903a"],["belly","#d5cc5a"]],bar:["#f2d52f"],barw:11,l:"#cf9a86",wl:8,z:.85},
+{n:"ЗИМОВКА",sh:"song",fat:1.1,c:"#e0473a",w:["#6d7784","#1c1c22"],mix:.5,t:[56,26,"sq"],tc:"#1c1c22",b:["stub",18,"#1c1c22"],P:[["back","#8b95a1"],["vent","#fff"],["cap","#1c1c22"],["face","#1c1c22",1.1]],bar:["#eceef0"],barw:11,wl:4,z:.88},
+{n:"ШЕВА",sh:"song",c:"#e0cba4",w:["#9e7a4c","#694b2b"],t:[58,24,"sq"],tc:"#6b4e30",te:"#fff",b:["thin",19,"#8a745a"],st:"g",l:"#c79a7a",P:[["back","#a88353"],["belly","#f3e8d0"],["streak","#5f4326"],["brow","#f5ead0",1.3]],crest:"small",cc:"#8f6c42",wstreak:"#ecd9b2",wl:2,z:.85},
+{n:"ЦАРИЋ",sh:"round",c:"#b58452",w:["#8a5a30","#62401f"],t:[78,24,"sq"],ta:-62,tc:"#80522b",tb:["#4f3118",4],b:["thin",20,"#6a4d33"],P:[["back","#92612f"],["belly","#d3b088"],["bars","#7a5028"],["brow","#f0dcb8",1.3]],wbars:"#4f3118",l:"#b98a68",wl:-22,z:.68},
+{n:"ПЛИСКА",sh:"slim",c:"#f7f7f4",w:["#7b858d","#2f343a"],t:[126,22,"sq"],tc:"#1f2226",te:"#fff",b:["thin",15,"#1f2226"],st:"g",l:"#25282c",P:[["back","#8d979f"],["nape","#1f2226"],["cap","#1f2226"],["face","#fbfbf8",1.6],["bib","#1f2226",1.05]],bar:["#fff","#fff"],wl:0,z:.85},
+{n:"ДЕТЛИЋ",sh:"wood",c:"#efe4d2",w:["#1e1e22","#1e1e22"],t:[62,22,"point"],tc:"#1e1e22",b:["chisel",34,"#3c3d44"],st:"t",P:[["back","#1e1e22"],["vent","#d42a22"],["cap","#1e1e22"],["nape","#d42a22"],["mous","#1e1e22"]],bar:["#fff"],barw:15,wdots:"#fff",wl:4,z:.95},
+{n:"КУКАВИЦА",sh:"slim",c:"#8f9ba6",w:["#77838f","#4c5660"],t:[104,30,"round"],tc:"#4e5862",tb:["#e6e9ea",4],b:["thin",20,"#4e4c3c"],P:[["belly","#f4f3ee"],["bars","#4c555e"],["hood","#8f9ba6"]],ec:"#efc02c",ring:"#efc02c",l:"#e8b52c",wl:34,z:1},
+{n:"ПУПАВАЦ",sh:"slim",c:"#e2a271",w:["#1f1c1e","#1f1c1e"],t:[78,26,"sq"],tc:"#1f1c1e",tb:["#fff",1],b:["curve",58,"#3c3432"],st:"g",crest:"hoopoe",cc:"#e39a62",P:[["belly","#f0d3b8"]],bar:["#fff","#fff","#fff","#fff"],wl:2,z:1},
+{n:"ВОДОМАР",sh:"round",hs:1.16,c:"#e98434",w:["#1f7fb0","#17608f"],t:[22,20,"sq"],tc:"#1c6ba8",b:["dagger",64,"#2c2a2e"],l:"#e0482e",P:[["back","#28a5cf"],["cap","#1d72a8"],["bib","#fdf6ea"],["cheek2","#fdf6ea"],["mask","#e98434"]],wdots:"#6fd0ea",wl:-10,z:.85},
+{n:"ПЧЕЛАРИЦА",sh:"slim",c:"#35a9b4",w:["#a4532a","#2f8f86"],mix:.55,t:[100,22,"pin"],tc:"#2c8a88",b:["curve",40,"#1f1d20"],P:[["back","#d79a3c"],["nape","#a04a24"],["cap","#a04a24"],["bib","#f6d32e",1.35],["collar","#1f1d20",.27,6],["mask","#1f1d20"]],ec:"#c72a1c",wl:22,z:.95},
+{n:"ВУГА",sh:"song",c:"#f5c71d",w:["#1c1b1e","#1c1b1e"],t:[64,26,"sq"],tc:"#1c1b1e",te:"#f5c71d",b:["thin",27,"#c8453a"],P:[["lore","#1c1b1e"]],bar:["#f5c71d"],barw:9,ec:"#b8322a",wl:16,z:.95},
+{n:"СВРАКА",sh:"crow",c:"#fbfbf8",w:["#1f4c86","#1a5a58"],t:[116,34,"point"],tc:"#17504f",b:["crow",30,"#1b1c20"],P:[["back","#1b1c20"],["breast","#1b1c20"],["hood","#1b1c20"],["neck","#1b1c20"],["vent","#1b1c20"]],bar:["#fff"],barw:26,wl:-6,z:1.1},
+{n:"ВРАНА",sh:"crow",c:"#a3a5a6",w:["#1e1f23","#1e1f23"],t:[70,40,"round"],tc:"#1e1f23",b:["crow",36,"#1e1f23"],P:[["hood","#1e1f23"],["bib","#1e1f23",1.25]],wl:26,z:1.15},
+{n:"ГАВРАН",sh:"crow",hs:1.08,c:"#1b1c22",w:["#282a36","#121317"],t:[92,44,"point"],tc:"#15161a",b:["raven",50,"#1b1c20"],shag:1,wl:34,z:1.35},
+{n:"ЧАВКА",sh:"crow",hs:.98,c:"#3a3c42",w:["#23242a","#17181c"],t:[62,34,"round"],tc:"#1c1d21",b:["crow",22,"#1c1d21"],P:[["nape","#9ba0a8",1.3],["cap","#17181c"],["face","#17181c"]],ec:"#e6eef2",wl:20,z:.95},
+{n:"СОЈКА",sh:"crow",c:"#d0a088",w:["#b98a72","#1b1b1f"],mix:.5,t:[76,36,"sq"],tc:"#1b1b1f",b:["crow",25,"#2c292b"],P:[["vent","#fff"],["bib","#f3e7dc",.9],["mous","#1b1b1f"],["cap","#c69a84"]],blue:1,ec:"#cfe0ea",crest:"small",cc:"#c69a84",wl:0,z:1.05},
+{n:"ОРАО",sh:"raptor",c:"#6d4a2a",w:["#5b3c21","#33210f"],t:[70,46,"sq"],tc:"#4a3018",tb:["#2e1d0d",1],b:["eagle",32,"#4a4640"],cere:1,l:"#f0bd2c",P:[["nape","#c08c43",1.4],["cap","#a9753a"],["streak","#4a2f17"]],ec:"#e6a92f",pants:"#6d4a2a",wl:42,z:1.6},
+{n:"СОКО",sh:"raptor",c:"#f5efe2",w:["#4d5b6a","#262d36"],t:[56,36,"sq"],tc:"#4d5b6a",tb:["#29313a",4],b:["eagle",21,"#4a5560"],cere:1,ring:"#f0c62c",l:"#f0c62c",P:[["bars","#3c4650"],["back","#4d5b6a"],["cap","#2b333d"],["nape","#2b333d"],["mous","#2b333d",1.7]],pants:"#f0e9da",wl:48,z:1.15},
+{n:"ЈАСТРЕБ",sh:"raptor",c:"#f0ede6",w:["#66727c","#434c55"],t:[74,38,"sq"],tc:"#76828c",tb:["#3c454d",4],b:["eagle",23,"#4a4f55"],cere:1,l:"#f0c62c",P:[["bars","#747c82",1.3],["back","#66727c"],["cap","#454e57"],["brow","#fbfaf5",1.9]],ec:"#ee8420",pants:"#f0ede6",wl:14,z:1.25},
+{n:"СОВА",sh:"owl",c:"#b98a4e",w:["#8a6234","#5c3f20"],face:"#e0b878",ec:"#f08a1e",ears:1,streak:"#4f3519",z:1.15},
+{n:"КУКУВИЈА",sh:"owl",c:"#fbf3e2",w:["#d9a452","#b07f3a"],face:"#fffdf8",ec:"#16130f",heart:1,z:1.1},
+{n:"ЋУК",sh:"owl",sq:.84,c:"#efe4cf",w:["#8b6a45","#5f452b"],face:"#e9dcc4",ec:"#f5cf2e",streak:"#7a5a38",browy:1,z:.85}
+];
+const LEVELS=[["🟢","Допуни"],["🟡","Сложи"],["🔴","Напиши"]];
+const ABC="АБВГДЂЕЖЗИЈКЛЉМНЊОПРСТЋУФХЦЧЏШ";
+
+/* ---------- ЦРТАЊЕ ПТИЦЕ (SVG 400×320, глава лево) ----------
+ Кичма је низ тачака [x, y, полупречник] од главе до репа; тело је збир кругова дуж ње. */
+const SP={song:[[[132,108,35],[158,136,43],[202,176,53],[242,204,35],[268,218,17]],258],slim:[[[128,112,28],[152,136,34],[200,172,42],[246,200,27],[274,214,13]],248],round:[[[136,122,38],[160,146,48],[200,180,58],[238,202,38],[258,212,18]],262],
+crow:[[[118,102,33],[150,128,41],[205,172,56],[256,202,37],[290,218,17]],258],pigeon:[[[130,88,25],[148,120,34],[198,170,57],[256,200,35],[292,214,16]],256],raptor:[[[158,70,32],[170,108,46],[196,160,56],[224,208,36],[238,236,17]],254],
+wood:[[[156,84,30],[166,116,33],[182,164,41],[192,210,27],[194,238,13]],0],game:[[[112,104,22],[134,136,26],[194,182,56],[250,190,37],[286,194,14]],272],gull:[[[112,116,26],[140,142,31],[200,172,43],[262,182,25],[306,186,10]],266],
+duck:[[[106,122,28],[126,160,21],[186,206,45],[248,206,43],[300,188,13]],0],goose:[[[88,74,21],[110,112,14],[132,160,21],[196,202,50],[258,202,42],[306,190,13]],290],swan:[[[86,84,20],[116,58,14],[138,96,13],[122,150,16],[172,200,42],[238,196,55],[306,176,15]],0],
+heron:[[[108,58,16],[138,72,10],[142,104,10],[128,136,13],[168,164,31],[228,180,33],[286,196,11]],308],stork:[[[106,62,18],[128,92,13],[146,128,20],[202,162,41],[256,180,27],[288,190,11]],308],crane:[[[110,46,15],[126,84,9],[136,124,13],[196,162,41],[252,176,29],[284,186,12]],308],
+pelican:[[[128,62,22],[152,90,14],[142,132,17],[178,176,42],[240,184,48],[300,182,15]],282],cormorant:[[[128,62,19],[148,96,14],[156,140,30],[190,186,43],[232,218,27],[250,234,14]],262]};
+function spine(b){const pts=SP[b.sh][0].map((p,i,a)=>[p[0],p[1],p[2]*(i===0?(b.hs||1):i<a.length-1?(b.fat||1):1)]),out=[];const g=i=>pts[Math.max(0,Math.min(pts.length-1,i))];
+  for(let i=0;i<pts.length-1;i++)for(let k=0;k<10;k++){const t=k/10,q=j=>{const a=g(i-1)[j],b1=g(i)[j],c=g(i+1)[j],d=g(i+2)[j];return .5*(2*b1+(c-a)*t+(2*a-5*b1+4*c-d)*t*t+(3*b1-a-3*c+d)*t**3)};out.push([q(0),q(1),Math.max(3,q(2))])}
+  out.push(pts.at(-1));return{pts,out}}
+const f1=v=>(+v).toFixed(1),INK="#20201c";
+function birdSvg(b,pose="sit",stand=true){return b.sh==="owl"?owlSvg(b,pose,stand):sideSvg(b,pose,stand)}
+// у лету је слика виша, да стану раширена крила
+const wrap=(s,fly)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${fly?"0 -120 400 560":"0 0 400 320"}" width="600" height="${fly?840:480}">${s}</svg>`;
+function perch(b,gy,front){if(b.st==="g")return front?"":`<ellipse cx="205" cy="${gy+3}" rx="150" ry="9" fill="#7db653"/>`+[...Array(16)].map((_,i)=>`<path d="M${66+i*18} ${gy+7}q${i%2?6:-5} -12 ${i%2?9:-8} -${15+i*7%9}" stroke="#5f9a3b" stroke-width="3.4" fill="none" stroke-linecap="round"/>`).join("");
+  if(b.st==="w")return front?`<path d="M30 240q20 -9 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0V312H30Z" fill="#69b4d2" opacity=".94"/><path d="M70 268h70M190 280h90M130 294h60" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>`:"";
+  if(b.st==="t")return front?"":`<path d="M52 0H112L118 320H44Z" fill="#8a6443"/><path d="M70 0l-3 90l6 70l-7 160M94 0l5 120l-5 200" stroke="#6b4a2e" stroke-width="5" fill="none"/>`;
+  return front?"":`<path d="M20 ${gy+11}Q200 ${gy-2} 385 ${gy+15}" stroke="#7a5637" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M330 ${gy+8}q20 -26 42 -24q-6 24 -42 24M62 ${gy+12}q-26 6 -34 26q26 4 34 -26" fill="#6fae48"/>`}
+function sideSvg(b,pose,stand){const {pts,out}=spine(b),gy=SP[b.sh][1],[hx,hy,hr]=pts[0],bi=pts.reduce((m,p,i)=>p[2]>pts[m][2]?i:m,1),[bx,by,br]=pts[bi],E=pts.at(-1),Q=pts.at(-2),id="b"+BIRDS.indexOf(b)+pose,fly=pose!=="sit";
+  const body=out.map(p=>`M${f1(p[0]-p[2])} ${f1(p[1])}a${f1(p[2])} ${f1(p[2])} 0 1 0 ${f1(p[2]*2)} 0a${f1(p[2])} ${f1(p[2])} 0 1 0 ${f1(-p[2]*2)} 0`).join("");
+  const ang=b.ta!==undefined?b.ta:Math.atan2(E[1]-Q[1],E[0]-Q[0])*180/Math.PI,ca=Math.cos(ang*Math.PI/180),sa=Math.sin(ang*Math.PI/180);let s=stand?perch(b,gy,false):"";
+  const pth=(d,c,o="")=>`<path d="${d}" fill="${c}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round" ${o}/>`,el=(x,y,a,c,col,rot=0)=>`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(a)}" ry="${f1(c)}" fill="${col}"${rot?` transform="rotate(${rot} ${f1(x)} ${f1(y)})"`:""}/>`;
+  // реп
+  const [L,w,tt]=b.t,h=w/2,TP={sq:`M-14 ${-h*.6}L${L} ${-h}L${L+3} ${h*.9}L-14 ${h*.6}Z`,fork:`M-14 ${-h*.6}L${L} ${-h*1.25}L${L*.78} 0L${L} ${h*1.25}L-14 ${h*.6}Z`,lyre:`M-14 ${-h*.4}Q${L*.4} ${-h*.7} ${L} ${-h*.75}Q${L*.6} ${-h*.35} ${L*.4} 0Q${L*.6} ${h*.35} ${L} ${h*.75}Q${L*.4} ${h*.7} -14 ${h*.4}Z`,round:`M-14 ${-h*.6}L${L*.8} ${-h}Q${L*1.14} 0 ${L*.8} ${h}L-14 ${h*.6}Z`,point:`M-14 ${-h*.7}Q${L*.5} ${-h} ${L} 0Q${L*.5} ${h} -14 ${h*.7}Z`,pin:`M-14 ${-h*.7}L${L*.72} ${-h*.8}L${L*.74} -3L${L} 0L${L*.74} 3L${L*.72} ${h*.8}L-14 ${h*.7}Z`,drop:`M-24 ${-h*.7}Q${L*.6} ${-h*1.1} ${L} ${h*.7}Q${L*.9} ${h*1.5} ${L*.55} ${h*1.7}Q${L*.6} ${h*.9} ${L*.25} ${h*1.2}Q${L*.3} ${h*.6} -24 ${h*.6}Z`}[tt];
+  let tl=pth(TP,b.tc||b.w[0]);if(b.te)tl+=`<path d="M2 ${-h*.75}L${L-3} ${-h*.86}M2 ${h*.72}L${L-1} ${h*.76}" stroke="${b.te}" stroke-width="4.5"/>`;
+  if(b.tb){const k=b.tb[1];tl+=`<clipPath id="${id}t"><path d="${TP}"/></clipPath><g clip-path="url(#${id}t)">`;for(let i=0;i<k;i++)tl+=`<path d="M${f1(k===1?L*.8:L*(.2+i*.8/k))} ${-w}V${w}" stroke="${b.tb[0]}" stroke-width="${k===1?L*.22:Math.max(4,L*.3/k)}"/>`;tl+="</g>"}
+  const tail=`<g transform="translate(${f1(E[0])} ${f1(E[1])}) rotate(${f1(ang)})">${tl}</g>`;
+  // крила у лету
+  const wingFly=(a,c,far)=>{const l=br*3.1,v=br*1.05;return `<g transform="translate(${f1(bx-br*.1+(far?-16:0))} ${f1(by-br*.45)}) rotate(${a})">${pth(`M${-v*.2} ${-v*.45}C${l*.3} ${-v} ${l*.75} ${-v*.7} ${l} 0L${l*.86} ${v*.12}L${l*.82} ${v*.3}L${l*.7} ${v*.28}L${l*.64} ${v*.5}L${l*.5} ${v*.45}C${l*.35} ${v*.7} ${l*.1} ${v*.75} ${-v*.2} ${v*.5}Z`,`url(#${id}w)`)}</g>`};
+  const grad=`<linearGradient id="${id}w" x1="0" x2="1" y1="0" y2="0"><stop offset="${b.mix||.25}" stop-color="${b.w[0]}"/><stop offset="${b.mix?b.mix+.05:.95}" stop-color="${b.w[1]}"/></linearGradient>`;
+  s+=grad+tail;if(fly)s+=wingFly(pose==="up"?-78:48,"",true);
+  // ноге
+  if(!fly&&gy){const lc=b.l||"#7a5a48",y0=by+br*.72,long=gy-y0>70;for(const[dx,sh]of[[12,.25],[-8,0]]){const x=bx+dx,k=long?6:0;s+=`<path d="M${x+4} ${f1(y0)}L${x+k} ${f1((y0+gy)/2)}L${x} ${gy}M${x-15} ${gy+3}L${x} ${gy}L${x+11} ${gy+4}M${x} ${gy}L${x-9} ${gy+7}" stroke="${INK}" stroke-width="${long?8:7.4}" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M${x+4} ${f1(y0)}L${x+k} ${f1((y0+gy)/2)}L${x} ${gy}M${x-15} ${gy+3}L${x} ${gy}L${x+11} ${gy+4}M${x} ${gy}L${x-9} ${gy+7}" stroke="${lc}" stroke-width="${long?4.6:4}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}
+    if(b.pants)s+=pth(`M${bx-26} ${by+20}Q${bx-26} ${gy-22} ${bx-8} ${gy-13}Q${bx+6} ${gy-20} ${bx+12} ${gy-13}Q${bx+34} ${gy-24} ${bx+30} ${by+20}Z`,b.pants)}
+  if(!fly&&b.st==="t")s+=`<path d="M160 176L116 168M116 168l-12 -8M116 168l-13 5M172 200L118 206M118 206l-13 -6M118 206l-12 7" stroke="#55504a" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  // ћуба иза главе
+  const cc=b.cc;if(b.crest==="hoopoe")for(let i=0;i<7;i++){const a=-118+i*20;s+=`<g transform="translate(${hx+4} ${hy-6}) rotate(${a})"><path d="M10 -6L74 -8Q84 0 74 8L10 6Z" fill="${cc}" stroke="${INK}" stroke-width="2"/><path d="M66 -8L74 -8Q84 0 74 8L66 8Z" fill="#1d1b1d"/></g>`}
+  if(b.crest==="lapwing")s+=`<path d="M${hx+4} ${hy-hr+4}Q${hx+44} ${hy-hr-6} ${hx+72} ${hy-hr-38}Q${hx+50} ${hy-hr+14} ${hx+16} ${hy-hr+16}Z" fill="${cc}" stroke="${INK}" stroke-width="2"/>`;
+  if(b.crest==="plume")s+=`<path d="M${hx} ${hy-10}Q${hx+40} ${hy-12} ${hx+78} ${hy+16}Q${hx+40} ${hy+4} ${hx+4} ${hy+2}Z" fill="${cc}"/>`;
+  if(b.crest==="tuft")s+=pth(`M${hx+4} ${hy-18}q26 -8 40 6q-14 -2 -18 4q14 2 16 12q-16 -6 -34 0Z`,cc);
+  if(b.crest==="small")s+=pth(`M${hx-12} ${hy-hr+5}Q${hx+8} ${hy-hr-10} ${hx+36} ${hy-hr-9}Q${hx+26} ${hy-hr+6} ${hx+24} ${hy-hr+16}Z`,cc);
+  if(b.crest==="ears")s+=pth(`M${hx+6} ${hy-14}l22 -14l-6 20Z`,cc);
+  if(b.shag)s+=`<path d="M${hx-24} ${hy+18}l-6 22l12 -8l-4 22l14 -12l0 20l14 -20Z" fill="${b.c}" stroke="${INK}" stroke-width="2"/>`;
+  // тело и шаре
+  s+=`<path d="${body}" fill="${INK}" stroke="${INK}" stroke-width="5.2"/><path d="${body}" fill="${b.c}"/><clipPath id="${id}c"><path d="${body}"/></clipPath><g clip-path="url(#${id}c)">`;
+  const at=u=>out[Math.round(u*(out.length-1))],R=(i,k)=>{const v=Math.sin(i*127.1+k*311.7+9)*43758.5;return v-Math.floor(v)};
+  s+=`<path d="${body}" fill="#000" opacity=".1" transform="translate(${f1(br*.12)} ${f1(br*.62)})"/>`;
+  for(const[k,c,z=1,z2]of b.P||[])s+={belly:()=>`<path d="${body}" fill="${c}" transform="translate(${f1(-br*.42)} ${f1(br*.62)})"/>`,back:()=>`<path d="${body}" fill="${c}" transform="translate(${f1(br*.52)} ${f1(-br*.55)})"/>`,
+    breast:()=>el(at(.32)[0]-br*.32,at(.32)[1]+br*.18,br*.78*z,br*.86*z,c,-30),hood:()=>el(hx,hy,hr*1.22,hr*1.16,c),cap:()=>el(hx+hr*.12,hy-hr*.72,hr*1.3,hr*.66,c,12),
+    cheek:()=>el(hx+hr*.12,hy+hr*.36,hr*.56*z,hr*.38*z,c,10),cheek2:()=>el(hx+hr*.86,hy+hr*.3,hr*.42,hr*.3,c,40),bib:()=>el(hx-hr*.28,hy+hr*1.02,hr*.62*z,hr*.7*z,c,-20),face:()=>el(hx-hr*.74,hy+hr*.06,hr*.5*z,hr*.56*z,c),
+    nape:()=>el(hx+hr*.98,hy+hr*.12,hr*.52*z,hr*1.0*z,c,-28),mask:()=>`<path d="M${f1(hx-hr*1.1)} ${f1(hy+hr*.08)}Q${f1(hx)} ${f1(hy-hr*.34)} ${f1(hx+hr*.9)} ${f1(hy+hr*.22)}Q${f1(hx)} ${f1(hy+hr*.3)} ${f1(hx-hr*1.1)} ${f1(hy+hr*.2)}Z" fill="${c}"/>`,
+    brow:()=>`<path d="M${f1(hx-hr*.8)} ${f1(hy-hr*.42)}Q${f1(hx)} ${f1(hy-hr*.72)} ${f1(hx+hr*.95)} ${f1(hy-hr*.1)}" stroke="${c}" stroke-width="${f1(4.2*z)}" fill="none" stroke-linecap="round"/>`,
+    mous:()=>`<path d="M${f1(hx-hr*.62)} ${f1(hy+hr*.2)}Q${f1(hx-hr*.42)} ${f1(hy+hr*.7)} ${f1(hx-hr*.1)} ${f1(hy+hr*1.05)}" stroke="${c}" stroke-width="${f1(9*z)}" fill="none" stroke-linecap="round"/>`,
+    lore:()=>`<path d="M${f1(hx-hr*1.1)} ${f1(hy+4)}L${f1(hx-hr*.3)} ${f1(hy-4)}" stroke="${c}" stroke-width="7"/>`,jaw:()=>el(hx-hr*.3,hy+hr*.75,hr*.7,hr*.42,c,20),crown:()=>el(hx+2,hy-hr*.86,hr*.6,hr*.4,c),shield:()=>el(hx-hr*.62,hy-hr*.42,hr*.34,hr*.56,c,28),
+    neck:()=>{const n=Math.round(out.length*(b.sh==="heron"||b.sh==="crane"?.44:.32));return out.slice(0,n).map(p=>`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(p[2]+1)}" fill="${c}"/>`).join("")},
+    collar:()=>{const p=at(z),q=at(z+.05),a=Math.atan2(q[1]-p[1],q[0]-p[0])+Math.PI/2,r=p[2]*1.3;return `<path d="M${f1(p[0]-Math.cos(a)*r)} ${f1(p[1]-Math.sin(a)*r)}L${f1(p[0]+Math.cos(a)*r)} ${f1(p[1]+Math.sin(a)*r)}" stroke="${c}" stroke-width="${z2}"/>`},
+    halfring:()=>{const p=at(.2);return `<path d="M${f1(p[0]+4)} ${f1(p[1]+4)}L${f1(p[0]+40)} ${f1(p[1]-26)}" stroke="#fff" stroke-width="15"/><path d="M${f1(p[0]+4)} ${f1(p[1]+4)}L${f1(p[0]+40)} ${f1(p[1]-26)}" stroke="${c}" stroke-width="9"/>`},
+    vent:()=>el(Q[0]-4,Q[1]+Q[2]*.75,Q[2]*1.15,Q[2]*.72,c,20),patch:()=>el(bx-br*.35,by+br*.62,br*.42,br*.34,c),tie:()=>`<path d="M${f1(hx-hr*.25)} ${f1(hy+hr*.8)}Q${f1(bx-br*.95)} ${f1(by+br*.1)} ${f1(bx-br*.1)} ${f1(by+br*.98)}" stroke="${c}" stroke-width="17" fill="none"/>`,
+    flank:()=>el(bx+br*.15,by+br*.55,br*.6,br*.3,c,20),
+    bars:()=>{let d="";for(let i=0;i<9;i++){const y=by-br*.55+i*br*.2;d+=`M${f1(bx-br*1.3)} ${f1(y-6)}q${f1(br*.6)} 14 ${f1(br*2.4)} 4`}return `<path d="${d}" stroke="${c}" stroke-width="${b.sh==="raptor"?4.4:3.4}" fill="none" opacity=".75"/>`},
+    streak:()=>[...Array(26)].map((_,i)=>{const x=bx-br*1.05+R(i,1)*br*1.6,y=by-br*.75+R(i,2)*br*1.2;return `<path d="M${f1(x)} ${f1(y)}l3 11" stroke="${c}" stroke-width="4" stroke-linecap="round" opacity=".7"/>`}).join(""),
+    spots:()=>[...Array(70)].map((_,i)=>{const p=at(.04+R(i,1)*.9),a=R(i,2)*6.3,r=p[2]*Math.sqrt(R(i,3));return `<circle cx="${f1(p[0]+Math.cos(a)*r)}" cy="${f1(p[1]+Math.sin(a)*r)}" r="2.7" fill="${c}"/>`}).join(""),
+    scales:()=>[...Array(48)].map((_,i)=>`<path d="M${f1(bx-br*1.1+(i%8)*br*.3+(i>>3)%2*8)} ${f1(by-br*.8+(i>>3)*br*.32)}q7 11 14 0" stroke="${c}" stroke-width="3" fill="none" opacity=".75"/>`).join("")}[k]();
+  s+="</g>";
+  // склопљено крило
+  const sx=bx-br*.42,sy=by-br*.3,wl=b.wl===undefined?10:b.wl,ex=E[0]+ca*wl,ey=E[1]+sa*wl-(b.ta!==undefined?-14:4),Lw=Math.hypot(ex-sx,ey-sy),wa=Math.atan2(ey-sy,ex-sx)*180/Math.PI,v=br*.74;
+  if(fly)s+=wingFly(pose==="up"?-62:66,"",false);
+  else{const W=`M0 ${f1(-v*.5)}C${f1(Lw*.3)} ${f1(-v*.78)} ${f1(Lw*.72)} ${f1(-v*.4)} ${f1(Lw)} 0C${f1(Lw*.75)} ${f1(v*.5)} ${f1(Lw*.35)} ${f1(v*.98)} ${f1(Lw*.08)} ${f1(v*.6)}C${f1(-v*.36)} ${f1(v*.3)} ${f1(-v*.36)} ${f1(-v*.35)} 0 ${f1(-v*.5)}Z`;
+    let i="";(b.bar||[]).forEach((c,k)=>{const n=b.bar.length,xx=Lw*(n>2?.24+k*.17:.32+k*.17);i+=`<path d="M${f1(xx+6)} ${f1(-v)}Q${f1(xx+16)} 0 ${f1(xx-8)} ${f1(v)}" stroke="${c}" stroke-width="${b.barw||8}" fill="none"/>`});
+    if(b.blue)i+=`<path d="M${f1(Lw*.2)} ${f1(v*.25)}l46 -4l-6 24l-42 6Z" fill="#3b86d8"/><path d="M${f1(Lw*.2+8)} ${f1(v*.2)}l-1 30m10 -31l-1 30m10 -31l-1 30m10 -31l-1 28" stroke="#16315e" stroke-width="3"/>`;
+    if(b.wdots)for(let k=0;k<16;k++)i+=`<circle cx="${f1(Lw*(.2+R(k,4)*.65))}" cy="${f1(-v*.35+R(k,5)*v*.85)}" r="3.6" fill="${b.wdots}"/>`;
+    if(b.wstreak)for(let k=0;k<9;k++)i+=`<path d="M${f1(Lw*(.06+R(k,4)*.6))} ${f1(-v*.35+R(k,5)*v*.8)}l22 2" stroke="${b.wstreak}" stroke-width="3.4" stroke-linecap="round"/>`;
+    if(b.wbars)for(let k=0;k<8;k++)i+=`<path d="M${f1(Lw*(.15+k*.11))} ${f1(-v)}l-6 ${f1(v*2)}" stroke="${b.wbars}" stroke-width="3" opacity=".7"/>`;
+    s+=`<g transform="translate(${f1(sx)} ${f1(sy)}) rotate(${f1(wa)})">${pth(W,`url(#${id}w)`)}<clipPath id="${id}v"><path d="${W}"/></clipPath><g clip-path="url(#${id}v)">${i}<path d="M${f1(Lw*.42)} ${f1(v*.62)}Q${f1(Lw*.7)} ${f1(v*.32)} ${f1(Lw)} 0M${f1(Lw*.46)} ${f1(v*.34)}Q${f1(Lw*.72)} ${f1(v*.12)} ${f1(Lw)} -2M${f1(Lw*.5)} ${f1(v*.04)}Q${f1(Lw*.75)} ${f1(-v*.08)} ${f1(Lw)} -3" stroke="#000" stroke-width="2.2" fill="none" opacity=".35"/></g></g>`}
+  // кљун
+  const [bt,bl,bc]=b.b,X=hx-hr*.86,Y=hy+hr*.12,k=hr*.3,BK={cone:`M${X} ${Y-k}Q${X-bl*.6} ${Y-k*.7} ${X-bl} ${Y+k*.25}Q${X-bl*.5} ${Y+k*1.05} ${X+2} ${Y+k*1.05}Z`,stub:`M${X} ${Y-k*1.1}Q${X-bl*.9} ${Y-k} ${X-bl} ${Y+k*.5}Q${X-bl*.6} ${Y+k*1.2} ${X+2} ${Y+k*1.1}Z`,thin:`M${X} ${Y-k*.55}Q${X-bl*.6} ${Y-k*.5} ${X-bl} ${Y+k*.2}Q${X-bl*.5} ${Y+k*.6} ${X+2} ${Y+k*.6}Z`,dove:`M${X} ${Y-k*.8}q${-bl*.4} -5 ${-bl*.55} 3q${-bl*.5} 0 ${-bl*.45} 10q${bl*.5} 2 ${bl} 1Z`,
+    dagger:`M${X} ${Y-k*.85}L${X-bl} ${Y+k*.35}L${X+2} ${Y+k*.8}Z`,chisel:`M${X} ${Y-k*.7}L${X-bl} ${Y-1}L${X-bl} ${Y+3}L${X+2} ${Y+k*.8}Z`,curve:`M${X} ${Y-k*.6}Q${X-bl*.6} ${Y-k*.9} ${X-bl} ${Y+k*1.9}Q${X-bl*.5} ${Y+k*.5} ${X+2} ${Y+k*.7}Z`,hook:`M${X} ${Y-k*.8}Q${X-bl*.7} ${Y-k} ${X-bl} ${Y}Q${X-bl*1.05} ${Y+k*.9} ${X-bl*.86} ${Y+k*1.3}Q${X-bl*.7} ${Y+k*.7} ${X+2} ${Y+k*.8}Z`,
+    crow:`M${X+2} ${Y-k*1.1}Q${X-bl*.7} ${Y-k*1.2} ${X-bl} ${Y+k*.8}Q${X-bl*.5} ${Y+k} ${X+2} ${Y+k*.9}Z`,raven:`M${X+4} ${Y-k*1.4}Q${X-bl*.8} ${Y-k*1.8} ${X-bl} ${Y+k*1.1}Q${X-bl*.5} ${Y+k*1.1} ${X+4} ${Y+k*1.2}Z`,gull:`M${X} ${Y-k*.8}L${X-bl*.7} ${Y-k*.8}Q${X-bl*1.05} ${Y-k*.4} ${X-bl} ${Y+k*.9}Q${X-bl*.6} ${Y+k*1.2} ${X+2} ${Y+k*.8}Z`,
+    flat:`M${X+4} ${Y-k*1.1}Q${X-bl*.4} ${Y-k*.2} ${X-bl*.85} ${Y}Q${X-bl*1.12} ${Y+k*.7} ${X-bl*.8} ${Y+k*1.2}L${X+4} ${Y+k*1.2}Z`,goose:`M${X+3} ${Y-k*1.5}Q${X-bl*.7} ${Y-k*.7} ${X-bl} ${Y+k*.5}Q${X-bl*.8} ${Y+k*1.4} ${X+3} ${Y+k*1.3}Z`,pouch:`M${X} ${Y-k*.5}L${X-bl} ${Y+k*2.4}Q${X-bl*.98} ${Y+k*3.4} ${X-bl*.88} ${Y+k*3}Q${X-bl*.3} ${Y+k*6.4} ${X+12} ${Y+k*2.6}Z`,eagle:`M${X+4} ${Y-k*1.2}Q${X-bl*.6} ${Y-k*1.5} ${X-bl*.9} ${Y+k*.1}Q${X-bl*1.02} ${Y+k*1.3} ${X-bl*.78} ${Y+k*2}Q${X-bl*.6} ${Y+k*.9} ${X+4} ${Y+k*1.1}Z`}[bt];
+  s+=pth(BK.replace(/-?\d+\.\d+/g,f1),bc);if(b.cere)s+=el(X-2,Y-k*.1,7,k*1.05,"#f0c02c");
+  s+=bt==="pouch"?`<path d="M${f1(X)} ${f1(Y+k*.4)}L${f1(X-bl*.94)} ${f1(Y+k*2.8)}" stroke="#a8b0b8" stroke-width="6"/>`:`<path d="M${f1(X+4)} ${f1(Y+k*.2)}L${f1(X-bl*(bt==="curve"?.45:.72))} ${f1(Y+k*(bt==="curve"?0:.32))}" stroke="#000" stroke-width="1.8" opacity=".45"/>`;if(bt==="gull")s+=`<circle cx="${f1(X-bl*.7)}" cy="${f1(Y+k*.6)}" r="3.4" fill="#d8301f"/>`;
+  // око
+  const er=Math.max(4.4,hr*(b.sh==="raptor"?.2:.17)),ox=hx-hr*.3,oy=hy-hr*.14;if(b.ring)s+=`<circle cx="${f1(ox)}" cy="${f1(oy)}" r="${f1(er+3)}" fill="${b.ring}"/>`;
+  s+=`<circle cx="${f1(ox)}" cy="${f1(oy)}" r="${f1(er)}" fill="${b.ec||"#1a1614"}" stroke="${b.ec?"#17130f":"#ffffff70"}" stroke-width="1.6"/>${b.ec?`<circle cx="${f1(ox)}" cy="${f1(oy)}" r="${f1(er*.55)}" fill="#120f0d"/>`:""}<circle cx="${f1(ox-er*.3)}" cy="${f1(oy-er*.35)}" r="${f1(er*.3)}" fill="#fff"/>`;
+  if(b.cere)s+=`<path d="M${f1(ox-er*1.5)} ${f1(oy-er*.7)}L${f1(ox+er*1.4)} ${f1(oy-er*1.35)}" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>`;
+  if(stand)s+=perch(b,gy,true);return wrap(s,fly)}
+// сове гледају право у нас
+function owlSvg(b,pose,stand){const fly=pose!=="sit",z=b.sq||1,cy=258-112*z,p=(d,c)=>`<path d="${d}" fill="${c}" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>`;let s=stand?perch(b,258,false):"";
+  if(fly)for(const m of[1,-1])s+=`<g transform="translate(200 ${cy+6}) scale(${m} 1) rotate(${pose==="up"?-42:22})">${p("M20 -26C80 -60 150 -46 176 -8L158 0L156 14L138 12L130 28L112 22C90 40 50 46 20 34Z",b.w[0])}</g>`;
+  s+=p(`M172 ${cy+60}L176 ${cy+128*z}L224 ${cy+128*z}L228 ${cy+60}Z`,b.w[1]);
+  if(b.ears)s+=p(`M156 ${cy-62}L146 ${cy-112}L184 ${cy-78}ZM244 ${cy-62}L254 ${cy-112}L216 ${cy-78}Z`,b.w[0]);
+  s+=p(`M200 ${cy-88*z}C262 ${cy-88*z} 266 ${cy-30} 262 ${cy+20}C258 ${cy+76*z} 232 ${cy+104*z} 200 ${cy+106*z}C168 ${cy+104*z} 142 ${cy+76*z} 138 ${cy+20}C134 ${cy-30} 138 ${cy-88*z} 200 ${cy-88*z}Z`,b.c);
+  if(b.streak)for(let i=0;i<20;i++)s+=`<path d="M${160+(i%5)*20+(i>>2)%2*5} ${cy+22+Math.floor(i/5)*19*z}v11" stroke="${b.streak}" stroke-width="6" stroke-linecap="round" opacity=".8"/>`;
+  if(b.heart)for(let i=0;i<14;i++)s+=`<circle cx="${168+i*29%66}" cy="${cy+30+i*13%62}" r="2.6" fill="#7a5a34"/>`;
+  if(!fly)for(const m of[1,-1])s+=`<g transform="translate(200 0) scale(${m} 1)">${p(`M52 ${cy-14}C78 ${cy+10} 72 ${cy+72*z} 40 ${cy+108*z}C38 ${cy+70*z} 34 ${cy+20} 52 ${cy-14}Z`,b.w[0])}</g>`;
+  const fy=cy-32;if(b.heart)s+=`<path d="M200 ${fy-34}C178 ${fy-60} 140 ${fy-40} 146 ${fy}C150 ${fy+30} 182 ${fy+46} 200 ${fy+56}C218 ${fy+46} 250 ${fy+30} 254 ${fy}C260 ${fy-40} 222 ${fy-60} 200 ${fy-34}Z" fill="${b.face}" stroke="#b07f3a" stroke-width="5"/>`;
+  else for(const x of[174,226])s+=`<circle cx="${x}" cy="${fy}" r="30" fill="${b.face}" stroke="${b.w[1]}" stroke-width="4"/>`;
+  if(b.browy)s+=`<path d="M146 ${fy-28}Q178 ${fy-34} 197 ${fy-10}M254 ${fy-28}Q222 ${fy-34} 203 ${fy-10}" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  for(const x of[176,224])s+=b.heart?`<ellipse cx="${x}" cy="${fy}" rx="10" ry="12" fill="${b.ec}"/><circle cx="${x-3}" cy="${fy-4}" r="3" fill="#fff"/>`:`<circle cx="${x}" cy="${fy}" r="17" fill="${b.ec}" stroke="${INK}" stroke-width="2.4"/><circle cx="${x}" cy="${fy}" r="9" fill="#120f0d"/><circle cx="${x-4}" cy="${fy-4}" r="3.4" fill="#fff"/>`;
+  s+=p(`M191 ${fy+8}Q200 ${fy+2} 209 ${fy+8}Q207 ${fy+26} 200 ${fy+32}Q193 ${fy+26} 191 ${fy+8}Z`,b.heart?"#ecd3b4":"#4a443a");
+  if(!fly)for(const x of[180,220])s+=`<path d="M${x-9} 252v12M${x} 252v14M${x+9} 252v12" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M${x-9} 252v12M${x} 252v14M${x+9} 252v12" stroke="#d9b65c" stroke-width="5" stroke-linecap="round"/>`;
+  return wrap(s,fly)}
+const uri=s=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s),imgOf=s=>{const i=new Image();i.src=uri(s);return i};
+BIRDS.forEach(b=>{b.st=b.st||"b";let c;Object.defineProperty(b,"src",{get:()=>c||(c=uri(birdSvg(b)))})});
+
+/* ---------- ПОМОЋНО И ЧУВАЊЕ ---------- */
+const $=s=>document.querySelector(s),app=$("#app"),rnd=n=>Math.floor(Math.random()*n);
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const KEY="ptice",DEF=["Бућипаћи","Зеко"],blank=(i,face,color)=>({name:DEF[i],face,color,birds:{},errs:{}});
+let S={quiet:false,level:0,players:[blank(0,"🐼","#2c7a52"),blank(1,"🐰","#a2457f")]};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.players)S=o}catch(e){}
+// имена важе за све игрице и чувају се само на овом уређају
+const names=()=>{try{return JSON.parse(localStorage.getItem("igraci"))||[]}catch(e){return[]}};
+names().forEach((n,i)=>{if(n&&S.players[i]&&!/^Играч \d$/.test(n))S.players[i].name=n});
+const saveName=(i,n)=>{const a=names();a[i]=n;try{localStorage.setItem("igraci",JSON.stringify(a))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- ЗВУК ---------- */
+let ac;
+function tone(f,t=0,d=.18,type="triangle",v=.15,to){if(S.quiet)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();if(ac.state==="suspended")ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch(e){}}
+const sfx={tap(){tone(520,0,.07)},no(){tone(210,0,.2,"sine")},chirp(){[0,.13,.3].forEach((t,i)=>tone(2100+i*260,t,.1,"sine",.06,3100))},win(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.3))}};
+let voice=null,player=null;
+function pickVoice(){const v=window.speechSynthesis?speechSynthesis.getVoices():[],f=r=>v.find(x=>r.test(x.lang)&&/natural/i.test(x.name))||v.find(x=>r.test(x.lang));voice=f(/^sr/i)||f(/^(hr|bs)/i)||null}
+if(window.speechSynthesis){pickVoice();speechSynthesis.addEventListener("voiceschanged",pickVoice)}
+const LAT={љ:"lj",њ:"nj",џ:"dž",ђ:"đ",ж:"ž",ћ:"ć",ч:"č",ш:"š",а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",з:"z",и:"i",ј:"j",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"c"};
+function hush(){if(window.speechSynthesis)speechSynthesis.cancel();if(player){player.pause();player=null}}
+const canSay=()=>!!voice&&!S.quiet;
+function say(t){hush();if(!canSay())return;t=t.toLowerCase();if(!/^sr/i.test(voice.lang))t=[...t].map(c=>LAT[c]||c).join("");const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.8;speechSynthesis.speak(u)}
+// гласови слова снимљени у игрици „Возић слова” важе и овде
+const recs={};try{const q=indexedDB.open("vozic-slova",1);q.onupgradeneeded=()=>q.result.createObjectStore("r");q.onsuccess=()=>{const c=q.result.transaction("r").objectStore("r").openCursor();c.onsuccess=()=>{const k=c.result;if(k){recs[k.key]=k.value;k.continue()}}}}catch(e){}
+function sayLetter(L){const l=L.toLowerCase();if(recs[l]&&!S.quiet){hush();player=new Audio(recs[l]);player.play().catch(()=>{})}else say(l)}
+
+/* ---------- ЕКРАНИ ---------- */
+let who=[0],turnNo=0,G=null,lastB=null;
+const BACK='<button class="round" id="back" aria-label="Назад">⬅️</button>';
+function screen(h,game){G=null;hush();app.className=game?"game":"";app.innerHTML=h;scrollTo(0,0)}
+const on=(s,f)=>app.querySelectorAll(s).forEach(e=>e.onclick=()=>f(e));
+const cur=()=>S.players[who[turnNo%who.length]],owned=p=>BIRDS.filter(b=>p.birds[b.n]).length,byName=n=>BIRDS.find(b=>b.n===n);
+const badge=p=>`<div class="who" style="--me:${p.color}"><b>${p.face}</b>${esc(p.name)}</div>`;
+function home(){
+  screen(`<div class="bar"><a class="round" href="../index.html" aria-label="Све игрице">🏠</a><div class="grow"></div><button class="round" id="par" aria-label="За родитеље">⚙️</button></div><div class="center"><div class="row" style="flex-wrap:nowrap">${["ЦРВЕНДАЋ","ПУПАВАЦ","СЕНИЦА"].map(n=>`<img src="${byName(n).src}" alt="" style="width:min(29vw,210px)">`).join("")}</div><h1>Птице на ливади</h1><div class="row">${S.players.map((p,i)=>`<button class="player" data-i="${i}" style="background:${p.color}"><b>${p.face}</b>${esc(p.name)}</button>`).join("")}<button class="player two" id="duo" style="background:#2f5fa8"><b>🐼🐰</b>Заједно</button></div></div>`);
+  on("[data-i]",e=>{who=[+e.dataset.i];turnNo=0;sfx.chirp();menu()});$("#duo").onclick=()=>{who=[0,1];turnNo=0;sfx.chirp();menu()};$("#par").onclick=gate}
+function menu(){
+  screen(`<div class="bar">${BACK}</div><div class="center"><div class="row">${LEVELS.map((l,i)=>`<button class="lev ${S.level===i?"on":""}" data-l="${i}" aria-pressed="${S.level===i}">${l[0]} ${l[1]}</button>`).join("")}</div><button class="start" id="go">На ливаду ➜</button><div class="row">${who.map(i=>`<button class="album-b" data-p="${i}">${S.players[i].face} Моје птице: ${owned(S.players[i])} / ${BIRDS.length}</button>`).join("")}</div></div>`);
+  $("#back").onclick=home;$("#go").onclick=()=>{sfx.chirp();meadow()};on("[data-l]",e=>{S.level=+e.dataset.l;save();sfx.tap();menu()});on("[data-p]",e=>{sfx.tap();album(S.players[+e.dataset.p])})}
+function album(p){
+  screen(`<div class="bar">${BACK}${badge(p)}</div><div class="album">${BIRDS.map((b,i)=>p.birds[b.n]?`<button class="bird" data-b="${i}"><img src="${b.src}" alt="">${b.n}</button>`:`<div class="bird no-c"><img src="${b.src}" alt="">?</div>`).join("")}</div>`);
+  $("#back").onclick=menu;on("[data-b]",e=>say(BIRDS[+e.dataset.b].n))}
+
+/* ---------- ЛИВАДА: птица долеће и слеће ---------- */
+const VW=1000;
+function pick(){const p=cur(),all=BIRDS.filter(b=>b!==lastB),fresh=all.filter(b=>!p.birds[b.n]);let a=fresh.length&&Math.random()<.75?fresh:all;
+  if(S.level===0){const s=a.filter(b=>b.n.length<=6);if(s.length>2&&Math.random()<.7)a=s} // за почетак чешће кратка имена
+  return a[rnd(a.length)]}
+function meadow(){const b=lastB=pick();
+  screen(`<div class="bar">${BACK}${badge(cur())}<div class="grow" id="msg" role="status">КО ДОЛЕЋЕ?</div></div><canvas id="cv" aria-label="Ливада на коју долеће птица"></canvas>`,true);
+  $("#back").onclick=menu;const g=G={b,t:0,H:600,said:false,im:{sit:imgOf(birdSvg(b,"sit",false)),up:imgOf(birdSvg(b,"up",false)),down:imgOf(birdSvg(b,"down",false))},fl:Array.from({length:46},()=>[Math.random(),Math.random(),rnd(4)])};
+  size(g);sfx.chirp();$("#cv").onpointerdown=()=>{if(g.t>.4)g.t=Math.max(g.t,FLY+1.5)};
+  let last=performance.now();const loop=n=>{if(G!==g)return;const dt=Math.min((n-last)/1000,.05);last=n;update(g,dt);if(G!==g)return;draw(g);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+const FLY=2.3;
+function update(g,dt){g.t+=dt;if(!g.said&&g.t>FLY+.2){g.said=true;say(g.b.n)}if(g.t>FLY+1.5)spell(g.b,g.said)}
+function size(g){const c=$("#cv");if(!c)return;const w=c.clientWidth,h=c.clientHeight,d=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+  g.s=Math.min(c.width/VW,c.height/600);if(c.width/c.height<.9)g.s=c.width/760;g.W=c.width/g.s;g.H=c.height/g.s;g.gy=g.H>900?g.H*.64:g.H-Math.min(230,g.H*.4)}
+function draw(g){const c=$("#cv");if(!c)return;size(g);const x=c.getContext("2d"),{W,H,gy,b,t}=g;x.setTransform(g.s,0,0,g.s,0,0);
+  const R=(a,b,w,h,f)=>{x.fillStyle=f;x.fillRect(a,b,w,h)},E=(a,b,p,q,f,r=0)=>{x.fillStyle=f;x.beginPath();x.ellipse(a,b,p,q,r,0,7);x.fill()};
+  const sky=x.createLinearGradient(0,0,0,gy);sky.addColorStop(0,"#86cdf0");sky.addColorStop(1,"#e6f6f3");R(0,0,W,H,sky);E(90,80,40,40,"#ffe07a");
+  for(let i=0;i<4;i++){const a=(i*W/3.3+t*9)%(W+260)-130,q=50+(i*71)%130;x.globalAlpha=.9;E(a,q,30,20,"#fff");E(a+32,q-10,34,26,"#fff");E(a+68,q,28,18,"#fff");x.globalAlpha=1}
+  const hill=(a,k,f,z)=>{x.fillStyle=f;x.beginPath();x.moveTo(0,H);for(let i=0;i<=W+20;i+=20)x.lineTo(i,gy-a-z*Math.sin(i*k+a));x.lineTo(W,H);x.fill()};hill(64,.006,"#b5dba0",30);hill(24,.01,"#98cc7a",14);
+  const gr=x.createLinearGradient(0,gy,0,H);gr.addColorStop(0,"#8cc95f");gr.addColorStop(1,"#5fa53f");R(0,gy,W,H-gy,gr);
+  E(150,gy+95,135,40,"#4f9a3d");E(150,gy+93,126,35,"#69b4d2");x.strokeStyle="#ffffff90";x.lineWidth=3;for(let i=0;i<3;i++){x.beginPath();x.moveTo(80+i*50,gy+84+i*9);x.lineTo(120+i*50,gy+84+i*9);x.stroke()}
+  // дрво са граном
+  const tx=W-110,by=gy-165;x.fillStyle="#8a6443";x.beginPath();x.moveTo(tx-32,gy+42);x.quadraticCurveTo(tx-20,gy-60,tx-26,by-190);x.lineTo(tx+28,by-190);x.quadraticCurveTo(tx+20,gy-60,tx+42,gy+42);x.fill();
+  x.strokeStyle="#8a6443";x.lineWidth=17;x.lineCap="round";x.beginPath();x.moveTo(tx,by+34);x.quadraticCurveTo(tx-80,by+2,tx-255,by+4);x.stroke();
+  for(const[a,q,r,f]of[[-90,-190,74,"#4f9a3d"],[70,-185,84,"#478f38"],[-10,-245,92,"#5caa48"],[-58,-140,46,"#5caa48"],[75,-110,56,"#4f9a3d"]])E(tx+a,by+q+14,r,r*.8,f);E(tx-262,by-6,24,11,"#6fae48",-.5);
+  g.fl.forEach(([a,q,k])=>{const X=a*W,Y=gy+14+q*(H-gy-20);if(Math.hypot((X-150)/140,(Y-gy-95)/44)<1)return;x.strokeStyle="#4c8f35";x.lineWidth=2.6;x.beginPath();x.moveTo(X,Y);x.lineTo(X,Y+13);x.stroke();for(let i=0;i<5;i++)E(X+Math.cos(i*1.26)*5,Y+Math.sin(i*1.26)*5,3.6,3.6,["#fff","#e2503c","#f3c92f","#b98be0"][k]);E(X,Y,2.8,2.8,k===0?"#f3c92f":"#3a2c22")});
+  // где птица слеће
+  const z=b.z||1,wd=190*z,at={b:[tx-175,by-4],g:[W*.56,gy+78],w:[165,gy+104],t:[tx-31,by+70]}[b.st],u=Math.min(1,t/FLY),e=1-(1-u)**2,flip=b.st==="t";
+  const sx=flip?-160:W+160,sy=40,px=sx+(at[0]-sx)*e,py=sy+(at[1]-sy)*e-Math.sin(e*Math.PI)*-26;
+  const gyI=b.st==="w"?240:b.sh==="owl"?258:SP[b.sh][1]||200,ax=b.st==="t"?105:200,im=u>=1?g.im.sit:Math.sin(t*17)>0?g.im.up:g.im.down;
+  const bird=()=>{x.save();x.translate(px,py);if(flip)x.scale(-1,1);if(im.complete&&im.naturalWidth)x.drawImage(im,-ax/400*wd,-(gyI+(u<1?120:0))/400*wd,wd,wd*(u<1?1.4:.8));x.restore()};
+  if(u<1||b.st!=="g")bird();if(b.st==="w"&&u>=1){x.save();x.beginPath();x.ellipse(150,gy+93,126,35,0,0,7);x.clip();R(0,at[1]-3,330,80,"#69b4d2");x.restore();x.strokeStyle="#fff";x.lineWidth=3;x.beginPath();x.ellipse(px,at[1]-2,wd*.4,6,0,0,Math.PI);x.stroke()}
+  kid(x,W*.33,Math.min(H-24,gy+150),0,t,px,py,E,R);kid(x,W*.33+112,Math.min(H-14,gy+164),1,t,px,py,E,R);if(u>=1&&b.st==="g")bird();
+  if(g.said){x.fillStyle="#fff";x.beginPath();const X=Math.max(70,Math.min(W-70,px-wd*.5-20)),Y=Math.max(44,py-wd*.72-24);x.ellipse(X,Y,48,36,0,0,7);x.fill();x.font='38px "Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign="center";x.textBaseline="middle";x.fillStyle="#000";x.fillText("🔊",X,Y+2)}}
+// Бућипаћи и Зеко прате птицу двогледом
+function kid(x,X,Y,i,t,px,py,E,R){const p=S.players[i],act=who.includes(i)&&S.players.indexOf(cur())===i,hop=act?Math.abs(Math.sin(t*5))*7:0,fur=i?"#efe7e4":"#26262b",a=Math.atan2(py-(Y-120),px-X);const down=t>FLY;Y-=hop;
+  E(X-17,Y-6,15,10,fur);E(X+17,Y-6,15,10,fur);E(X,Y-46,34,42,p.color);x.strokeStyle=fur;x.lineWidth=15;x.lineCap="round";for(const m of[-1,1]){x.beginPath();x.moveTo(X+m*27,Y-64);if(down)x.quadraticCurveTo(X+m*44,Y-46,X+m*18,Y-42);else x.quadraticCurveTo(X+m*46,Y-70,X+Math.cos(a)*30+m*12,Y-112+Math.sin(a)*12);x.stroke()}
+  x.font='82px "Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign="center";x.textBaseline="middle";x.fillStyle="#000";x.fillText(i?"🐰":"🐼",X,Y-118);
+  x.save();if(down){x.translate(X,Y-50);x.rotate(-Math.PI/2)}else{x.translate(X+Math.cos(a)*8,Y-114+Math.sin(a)*4);if(Math.cos(a)<0)x.scale(-1,1);x.rotate(Math.cos(a)<0?Math.PI-a:a)}R(-6,-17,34,15,"#33404a");R(-6,2,34,15,"#33404a");R(26,-19,8,19,"#55707f");R(26,0,8,19,"#55707f");x.restore()}
+
+/* ---------- ПИСАЊЕ НАЗИВА ---------- */
+function spell(b,said){const p=cur(),name=b.n,L=[...name],lev=S.level;let miss=0;
+  const open=lev===0?new Set(shuf(L.map((_,i)=>i)).slice(0,Math.max(2,Math.ceil(L.length*.45)))):new Set(L.map((_,i)=>i));
+  // screen() прекида говор, зато се назив изговара поново на новом екрану
+  screen(`<div class="bar">${BACK}${badge(p)}<div class="grow"></div><button class="round" id="hint" aria-label="Помоћ: једно слово">💡</button><button class="round" id="ear" aria-label="Чуј назив">🔊</button></div><div class="spell"><div class="photo"><img src="${b.src}" alt="Птица"></div><div class="slots">${L.map((c,i)=>`<div class="slot ${open.has(i)?"":"f"}">${open.has(i)?"":c}</div>`).join("")}</div><div class="facts">НАПИШИ ШТА ЧУЈЕШ</div><div class="tiles ${lev===2?"abc":""}"></div></div>`);
+  const todo=[...open].sort((a,b)=>a-b),slots=app.querySelectorAll(".slot"),box=$(".tiles");let peekT=0;
+  // без гласа се назив накратко покаже, па сакрије
+  const unpeek=()=>slots.forEach((s,i)=>{if(todo.includes(i)){s.textContent="";s.classList.remove("peek")}});
+  const hear=()=>{if(canSay())return say(name);clearTimeout(peekT);todo.forEach(i=>{slots[i].textContent=L[i];slots[i].classList.add("peek")});peekT=setTimeout(unpeek,2200)};
+  if(!canSay())$(".facts").textContent="ЗАПАМТИ И НАПИШИ";
+  $("#back").onclick=menu;$("#ear").onclick=hear;hear();
+  const mark=()=>slots.forEach((s,i)=>s.classList.toggle("next",i===todo[0]));mark();
+  const need=todo.map(i=>L[i]),set=lev===2?[...ABC]:lev===1?shuf(L):shuf([...need,...shuf([...ABC].filter(c=>!L.includes(c))).slice(0,2)]);
+  const put=el=>{clearTimeout(peekT);const i=todo.shift();unpeek();slots[i].textContent=L[i];slots[i].classList.remove("peek");slots[i].classList.add("f","pop");if(lev<2&&el)el.style.visibility="hidden";mark();if(todo.length)return sfx.tap(),sayLetter(L[i]);finish()};
+  set.forEach(c=>{const e=document.createElement("button");e.className="tile";e.textContent=c;e.onclick=()=>{if(!todo.length)return;const c0=L[todo[0]];if(c===c0){if(p.errs[c])p.errs[c]--;put(e)}else{miss++;p.errs[c0]=(p.errs[c0]||0)+1;save();sfx.no();e.classList.remove("no");void e.offsetWidth;e.classList.add("no")}};box.append(e)});
+  $("#hint").onclick=()=>{if(!todo.length)return;miss++;const c=L[todo[0]];put([...box.children].find(e=>e.textContent===c&&e.style.visibility!=="hidden"))};
+  function finish(){sfx.win();setTimeout(()=>document.contains(box)&&say(name),350);who.forEach(i=>{const a=S.players[i].birds;a[name]=(a[name]||0)+1});save();
+    $(".facts").innerHTML=`${name}${miss?"":" ⭐"}${p.birds[name]===1?"<b>НОВА ПТИЦА!</b>":""}`;
+    box.className="tiles";box.innerHTML='<button class="go" aria-label="Следећа птица">➜</button>';box.firstChild.onclick=()=>{turnNo++;meadow()}}}
+
+/* ---------- ЗА РОДИТЕЉЕ ---------- */
+function gate(){const a=6+rnd(4),b=6+rnd(4);screen(`<div class="bar">${BACK}</div><div class="center"><form class="panel"><h2>За родитеље</h2><label>Колико је ${a} × ${b}? <input type="number" id="ans" autocomplete="off"></label><button class="btn">Уђи</button></form></div>`);
+  $("#back").onclick=home;$("#ans").focus();$("form").onsubmit=e=>{e.preventDefault();+$("#ans").value===a*b?parents():($("#ans").value="")}}
+function parents(){const hard=p=>Object.entries(p.errs).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]).join(", ")||"за сада ниједно";
+  screen(`<div class="bar">${BACK}</div><div class="panel"><h2>Деца</h2>${S.players.map((p,i)=>`<label>${p.face} <input type="text" maxlength="12" data-n="${i}" value="${esc(p.name)}"> Врста птица: ${owned(p)}. Слова за вежбу: <b>${hard(p)}</b></label>`).join("")}
+  <h2>Глас</h2><label><input type="checkbox" id="qt" ${S.quiet?"checked":""}> Без звука</label><p>${voice?"Назив птице изговара: "+esc(voice.name):"Овај прегледач нема српски глас, па се назив накратко покаже и сакрије. Глас обично има Microsoft Edge (уз интернет)."}</p>
+  <h2>Нивои</h2><p>Допуни: део слова је већ уписан. Сложи: дата су сва слова назива, али испретурана. Напиши: дете бира из целе азбуке.</p>
+  <h2>Све птице у игрици</h2><p>${BIRDS.map(b=>b.n).join(", ")}</p>
+  <h2>Почни испочетка</h2>${S.players.map((p,i)=>`<button class="btn" data-z="${i}">Обриши птице: ${esc(p.name)}</button>`).join("")}</div>`);
+  $("#back").onclick=home;app.querySelectorAll("[data-n]").forEach(e=>e.oninput=()=>{const i=+e.dataset.n;S.players[i].name=e.value.trim()||DEF[i];saveName(i,e.value.trim());save()});
+  $("#qt").onchange=e=>{S.quiet=e.target.checked;save()};
+  on("[data-z]",e=>{const p=S.players[+e.dataset.z];if(confirm(`Обрисати све птице (${p.name})?`)){p.birds={};p.errs={};save();parents()}})}
+home();
+</script>
+</body>
+</html>
